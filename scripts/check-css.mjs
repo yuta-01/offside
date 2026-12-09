@@ -178,3 +178,129 @@ test("examples/base.html が offside.css を読み込み、素の要素を並べ
     assert.match(html, new RegExp(`<${tag}[\\s>]`), `<${tag}> がありません`);
   }
 });
+
+// --- イージング ---------------------------------------------------------------
+
+test("--j-ease-* は5〜8本で、counter・bus・dive がある", () => {
+  const eases = [...vars.keys()].filter((k) => k.startsWith("--j-ease-"));
+  assert.ok(eases.length >= 5 && eases.length <= 8, `--j-ease-* が ${eases.length} 本です`);
+  for (const name of ["counter", "bus", "dive"]) {
+    assert.ok(vars.has(`--j-ease-${name}`), `--j-ease-${name} がありません`);
+  }
+});
+
+test("examples/easing.html が全部の --j-ease-* を使っている", () => {
+  const html = read("examples/easing.html");
+  const eases = [...vars.keys()].filter((k) => k.startsWith("--j-ease-"));
+  const unused = eases.filter((k) => !new RegExp(`var\\(${k}\\)`).test(html));
+  assert.deepEqual(unused, []);
+});
+
+// --- クラブのテーマ -------------------------------------------------------------
+
+const { CLUBS } = await import("./clubs.mjs");
+const { gradientShade } = await import("./shade.mjs");
+const themes = await import("./build-themes.mjs");
+
+const clubRules = all.filter((r) => /^\[data-club="[^"]+"\]$/.test(r.selector));
+const slugOf = (r) => r.selector.match(/"([^"]+)"/)[1];
+const varsOf = (r) =>
+  new Map([...r.body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+
+test("クラブのテーマは60で、J1・J2・J3 が20ずつ", () => {
+  assert.equal(CLUBS.length, 60);
+  assert.equal(clubRules.length, 60);
+  for (const league of ["J1", "J2", "J3"]) {
+    assert.equal(CLUBS.filter((c) => c.league === league).length, 20, `${league} の数`);
+  }
+});
+
+test("スラッグに重なりがない", () => {
+  const dup = (list) => list.filter((s, i) => list.indexOf(s) !== i);
+  assert.deepEqual(dup(CLUBS.map((c) => c.slug)), []);
+  assert.deepEqual(dup(clubRules.map(slugOf)), []);
+  assert.deepEqual(
+    clubRules.map(slugOf).sort(),
+    CLUBS.map((c) => c.slug).sort(),
+    "offside.css と scripts/clubs.mjs のスラッグが合いません",
+  );
+  for (const c of CLUBS) assert.match(c.slug, /^[a-z0-9]+$/, `スラッグの形: ${c.slug}`);
+});
+
+test("各クラブは --j-primary と、--j-secondary か --j-shade の一方だけを持つ", () => {
+  const hex = /^#[0-9a-f]{6}$/;
+  for (const r of clubRules) {
+    const v = varsOf(r);
+    const c = CLUBS.find((x) => x.slug === slugOf(r));
+    assert.match(v.get("--j-primary") ?? "", hex, `${c.slug} の --j-primary`);
+    assert.equal(v.get("--j-primary"), c.primary.toLowerCase());
+    assert.ok(v.has("--j-secondary") !== v.has("--j-shade"), `${c.slug} は2色目が1つではありません`);
+    assert.ok(Boolean(c.secondary) !== Boolean(c.shade), `${c.slug} のデータの2色目`);
+    if (c.secondary) assert.equal(v.get("--j-secondary"), c.secondary.toLowerCase());
+    else assert.equal(v.get("--j-shade"), c.shade.toLowerCase());
+    assert.ok(v.has("--j-on-primary"), `${c.slug} の --j-on-primary`);
+    assert.ok(v.has("--j-gradient"), `${c.slug} の --j-gradient`);
+  }
+});
+
+test("J1 の値は、プロジェクトの決定事項の表と同じ", () => {
+  // ブランドガイドの頁に文字で載っている値(2026/27 Season)。
+  const table = {
+    kashima: ["#B8193F", null, "#830017"],
+    mito: ["#1D2088", "#005CA2", null],
+    urawa: ["#ED1A3B", null, "#B60006"],
+    chiba: ["#FFDD00", null, "#CEAC00"],
+    kashiwa: ["#FFF200", null, "#CEC000"],
+    ftokyo: ["#000A6E", null, "#0A0040"],
+    tokyov: ["#046A38", null, "#003F10"],
+    machida: ["#0061AF", null, "#00347F"],
+    kawasakif: ["#25B9FE", null, "#0089CB"],
+    yokohamafm: ["#034EA2", null, "#002072"],
+    shimizu: ["#FF8709", "#004067", null],
+    nagoya: ["#D80C18", "#F8B500", null],
+    kyoto: ["#72246C", null, "#450041"],
+    gosaka: ["#003287", "#000000", null],
+    cosaka: ["#D0005C", "#1E2380", null],
+    kobe: ["#A9002E", "#000000", null],
+    okayama: ["#B10342", null, "#7C001B"],
+    hiroshima: ["#583F99", "#FFFFFF", null],
+    fukuoka: ["#002159", null, "#00002E"],
+    nagasaki: ["#17479E", "#EA6000", null],
+  };
+  const j1 = CLUBS.filter((c) => c.league === "J1");
+  assert.deepEqual(j1.map((c) => c.slug).sort(), Object.keys(table).sort());
+  for (const c of j1) {
+    assert.deepEqual([c.primary, c.secondary ?? null, c.shade ?? null], table[c.slug], c.slug);
+  }
+});
+
+test("Shade は、公式の頁と同じ式で Primary から出した値", () => {
+  for (const c of CLUBS.filter((x) => x.shade)) {
+    assert.equal(c.shade, gradientShade(c.primary), c.slug);
+  }
+});
+
+test("offside.css と examples/themes.html は scripts/build-themes.mjs の書き出しと同じ", () => {
+  assert.ok(rawCss.includes(themes.themesCss()), "node scripts/build-themes.mjs を動かしてください");
+  assert.equal(read("examples/themes.html"), themes.themesHtml());
+});
+
+test("指定がないときはリーグカラーのまま(:root は上書きしない)", () => {
+  for (const r of all.filter((x) => x.selector.includes("data-club"))) {
+    assert.ok(!selectorsOf(r).includes(":root"), r.selector);
+  }
+  assert.equal(resolve(vars.get("--j-secondary")).toLowerCase(), "#ffffff");
+  assert.equal(resolve(vars.get("--j-shade")).toLowerCase(), "#656565");
+});
+
+test("examples/themes.html に全テーマが J1・J2・J3 の区分で並んでいる", () => {
+  const html = read("examples/themes.html");
+  assert.match(html, /<link[^>]+href="\.\.\/offside\.css"/);
+  const sections = [...html.matchAll(/<section id="(j[123])">([\s\S]*?)<\/section>/g)];
+  assert.deepEqual(sections.map((m) => m[1]), ["j1", "j2", "j3"]);
+  for (const [, id, body] of sections) {
+    const shown = [...body.matchAll(/<li class="card" data-club="([^"]+)"/g)].map((m) => m[1]);
+    const want = CLUBS.filter((c) => c.league.toLowerCase() === id).map((c) => c.slug);
+    assert.deepEqual(shown, want, id);
+  }
+});
