@@ -403,3 +403,7 @@ test("examples/components.html に6つの部品と、黄色のクラブを含む
   assert.ok(clubs.filter((c) => slugs.has(c)).length >= 3, "テーマが3つ以上ありません");
   assert.ok(clubs.includes("kashiwa") || clubs.includes("chiba"), "黄色のクラブがありません");
 });
+
+// --- offside.js -----------------------------------------------------------------
+
+await import("./check-js.mjs");
