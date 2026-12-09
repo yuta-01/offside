@@ -304,3 +304,102 @@ test("examples/themes.html に全テーマが J1・J2・J3 の区分で並んで
     assert.deepEqual(shown, want, id);
   }
 });
+
+// --- 部品 ---------------------------------------------------------------------
+
+const PARTS = ["j-shoot", "j-card", "j-var", "j-added-time", "j-offside", "j-promotion"];
+// 部品の規則(セレクタが部品のタグで始まるもの)。@media の中は数えない。
+const partRules = (tag) =>
+  all.filter((r) => selectorsOf(r).some((s) => s === tag || s.startsWith(tag + ":") || s.startsWith(tag + "[") || s.startsWith(tag + " ") || s.startsWith(tag + "::")));
+const keyframes = new Map(
+  all
+    .filter((r) => r.selector.startsWith("@keyframes"))
+    .map((r) => [r.selector.replace("@keyframes", "").trim(), r.body]),
+);
+const animationNames = (body) => {
+  const v = decl(body, "animation");
+  if (!v || v === "none") return [];
+  return v
+    .split(",")
+    .map((part) => part.trim().split(/\s+/).find((w) => keyframes.has(w)))
+    .filter(Boolean);
+};
+
+test("6つの部品に、それぞれ規則がある", () => {
+  for (const tag of PARTS) {
+    assert.ok(partRules(tag).length > 0, `${tag} の規則がありません`);
+    const base = ruleFor(tag).find((r) => decl(r.body, "display"));
+    assert.ok(base, `${tag} に display がありません(素のままでは inline になります)`);
+  }
+});
+
+test("各部品は、テーマの変数とイージングの変数を使っている", () => {
+  const theme = /var\(--j-(primary|on-primary|secondary|on-secondary|shade|gradient)\)/;
+  for (const tag of PARTS) {
+    const body = partRules(tag).map((r) => r.body).join("\n");
+    if (tag !== "j-card") assert.match(body, theme, `${tag} がクラブの色を使っていません`);
+    assert.match(body, /var\(--j-(bg|text|surface|radius-[\w]+|font)\)/, `${tag} が地の変数を使っていません`);
+    assert.match(body, /var\(--j-ease-[\w]+\)/, `${tag} がイージングの変数を使っていません`);
+  }
+});
+
+test("j-card・j-offside・j-added-time は CSS のアニメーションで動く", () => {
+  for (const tag of ["j-card", "j-offside", "j-added-time"]) {
+    const names = partRules(tag).flatMap((r) => animationNames(r.body));
+    assert.ok(names.length > 0, `${tag} にアニメーションがありません`);
+  }
+  assert.ok(keyframes.has("j-card-show"), "カードを出す動きがありません");
+  assert.ok(keyframes.has("j-offside-raise"), "旗が上がる動きがありません");
+  assert.ok(keyframes.has("j-added-time-linger"), "終わりそうで終わらない動きがありません");
+  const card = ruleFor("j-card::before")[0];
+  assert.match(decl(card.body, "animation"), /var\(--j-ease-/);
+});
+
+test("使っている @keyframes は、すべてある", () => {
+  for (const r of all) {
+    const v = decl(r.body, "animation");
+    if (!v || v === "none" || r.selector.startsWith("@")) continue;
+    for (const part of v.split(",")) {
+      const name = part.trim().split(/\s+/).find((w) => /^j-/.test(w));
+      assert.ok(name && keyframes.has(name), `${r.selector}: ${part.trim()}`);
+    }
+  }
+});
+
+test("prefers-reduced-motion のとき、部品の動きを全部止める", () => {
+  const media = all.filter((r) => /prefers-reduced-motion:\s*reduce/.test(r.selector));
+  const inner = media.flatMap((m) => rules(m.body));
+  const stopped = new Set(
+    inner
+      .filter((r) => decl(r.body, "animation") === "none" || decl(r.body, "display") === "none")
+      .flatMap(selectorsOf),
+  );
+  const moving = all
+    .filter((r) => !r.selector.startsWith("@") && animationNames(r.body).length > 0)
+    .flatMap(selectorsOf);
+  assert.ok(moving.length > 0);
+  const left = moving.filter((s) => !stopped.has(s));
+  assert.deepEqual(left, [], "止まらない動きがあります(同じセレクタで animation: none か display: none を書きます)");
+});
+
+test("クラブの色の上の文字は --j-on-* を使う(黄色のクラブでも読めるように)", () => {
+  for (const r of all) {
+    if (r.selector.startsWith("@")) continue;
+    assert.notEqual(decl(r.body, "color"), "var(--j-primary)", `${r.selector} の文字が --j-primary です`);
+    if (decl(r.body, "background") === "var(--j-primary)") {
+      assert.equal(decl(r.body, "color"), "var(--j-on-primary)", `${r.selector} の文字色`);
+    }
+  }
+});
+
+test("examples/components.html に6つの部品と、黄色のクラブを含むテーマの切り替えがある", () => {
+  const html = read("examples/components.html");
+  assert.match(html, /<link[^>]+href="\.\.\/offside\.css"/);
+  for (const tag of PARTS) assert.match(html, new RegExp(`<${tag}[\\s>]`), `<${tag}> がありません`);
+  assert.match(html, /<j-card[^>]+type="yellow"/);
+  assert.match(html, /<j-card[^>]+type="red"/);
+  const clubs = [...html.matchAll(/value="([a-z0-9]+)"/g)].map((m) => m[1]);
+  const slugs = new Set(CLUBS.map((c) => c.slug));
+  assert.ok(clubs.filter((c) => slugs.has(c)).length >= 3, "テーマが3つ以上ありません");
+  assert.ok(clubs.includes("kashiwa") || clubs.includes("chiba"), "黄色のクラブがありません");
+});

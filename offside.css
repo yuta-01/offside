@@ -6,9 +6,9 @@
  *   1. 変数(:root)   色 → 角丸 → 書体 → 余白 → 影・線 → 動き → イージング
  *   2. クラブのテーマ [data-club="<スラッグ>"]  J1 → J2 → J3 の60クラブ
  *   3. 素の要素       box-sizing / body / 見出し / リンク / ボタン / 入力
+ *   4. 部品           j-shoot / j-card / j-var / j-added-time / j-offside / j-promotion
  *
- * 後で足すもの(この並びの後ろに足す):
- *   - j- で始まる部品(3. の後ろ)
+ * 部品は CSS だけで見た目と動きが出ます。クリックなどの反応は、後で offside.js が足します。
  */
 
 /* ========================================================================
@@ -37,6 +37,10 @@
   --j-text-muted: var(--j-gray-dark);
   --j-border: #cfcfcf;
   --j-focus: var(--j-primary);
+
+  /* 審判の色。クラブのテーマでは変えません(イエローはどこでもイエロー)。 */
+  --j-card-yellow: #ffd400;
+  --j-card-red: #e60012;
 
   /* --- 角丸 ------------------------------------------------------------- */
   --j-radius-sm: 0.5rem;
@@ -696,10 +700,13 @@ h3 {
 }
 
 /* --- リンク ------------------------------------------------------------- */
+/* 文字は --j-text、下線をクラブの色にします。
+ * 黄色のクラブ(柏・千葉など)でも、白地のリンクが読めるように。 */
 a {
-  color: var(--j-primary);
+  color: var(--j-text);
   font-weight: var(--j-font-weight-bold);
   text-decoration: underline;
+  text-decoration-color: var(--j-primary);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
   border-radius: var(--j-radius-sm);
@@ -805,5 +812,615 @@ input[type="radio"] {
   button,
   input {
     transition: none;
+  }
+}
+
+/* ========================================================================
+ * 4. 部品
+ *
+ * j- で始まるタグです。offside.css だけで、見た目と CSS の動きが出ます。
+ * 属性とスロットの名前は Web Awesome の付け方に合わせています
+ * (variant / appearance / size / without-* / slot="start|end|label|footer")。
+ * 今はシャドウ DOM がないので、スロットは子要素の slot 属性で見分けます。
+ * 2色目は --j-gradient で使います(クラブによって --j-secondary か --j-shade の
+ * どちらか一方しかないため。--j-gradient はどちらの場合も正しい2色になります)。
+ * 動きは、prefers-reduced-motion のとき、この節の最後でまとめて止めます。
+ * ===================================================================== */
+
+/* --- j-shoot: ボタン ------------------------------------------------------
+ * <j-shoot role="button" tabindex="0">シュート</j-shoot>
+ * 押すとボールが飛ぶ動きは、後で offside.js が足します。今は見た目と、
+ * ホバーでボールを細かく刻む(ドリブル)動きだけです。 */
+j-shoot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--j-space-xs);
+  min-height: 2.75rem;
+  padding: var(--j-space-xs) var(--j-space-lg);
+  border: var(--j-border-width) solid var(--j-primary);
+  border-radius: var(--j-radius-pill);
+  background: var(--j-primary);
+  color: var(--j-on-primary);
+  font-family: var(--j-font);
+  font-size: var(--j-font-size-md);
+  font-weight: var(--j-font-weight-bold);
+  line-height: 1.2;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--j-duration) var(--j-ease-header),
+    box-shadow var(--j-duration) var(--j-ease-pass);
+}
+
+/* ボール。白地に、文字色の縁と真ん中の黒い五角形(の代わりの丸)。 */
+j-shoot::after {
+  content: "";
+  order: 1;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--j-black) 0 28%, transparent 30%),
+    var(--j-white);
+}
+
+j-shoot > [slot="start"] {
+  order: -1;
+}
+
+j-shoot > [slot="end"] {
+  order: 2;
+}
+
+j-shoot:hover {
+  box-shadow: var(--j-shadow-md);
+  transform: translateY(-1px);
+}
+
+j-shoot:hover::after {
+  animation: j-shoot-dribble 0.6s var(--j-ease-dribble) infinite alternate;
+}
+
+j-shoot:active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+j-shoot:focus-visible {
+  outline: none;
+  box-shadow: var(--j-focus-ring);
+}
+
+j-shoot[appearance="outlined"] {
+  background: var(--j-bg);
+  color: var(--j-text);
+}
+
+j-shoot[appearance="plain"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--j-text);
+}
+
+j-shoot[size="small"] {
+  min-height: 2.25rem;
+  padding: var(--j-space-2xs) var(--j-space-md);
+  font-size: var(--j-font-size-sm);
+}
+
+j-shoot[size="large"] {
+  min-height: 3.5rem;
+  padding: var(--j-space-sm) var(--j-space-xl);
+  font-size: var(--j-font-size-lg);
+}
+
+j-shoot[without-ball]::after {
+  display: none;
+}
+
+j-shoot[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
+
+@keyframes j-shoot-dribble {
+  from {
+    transform: translateX(0) rotate(0);
+  }
+  to {
+    transform: translateX(0.35em) rotate(180deg);
+  }
+}
+
+/* --- j-card: 警告 -------------------------------------------------------
+ * <j-card type="yellow"><strong slot="label">警告</strong>入力が足りません。</j-card>
+ * 出たとき、審判がカードを下から高く掲げる動きをします。
+ * カードの色は審判の色(--j-card-yellow / --j-card-red)のままです。 */
+j-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--j-space-md);
+  align-items: center;
+  padding: var(--j-space-md) var(--j-space-lg);
+  border: var(--j-border-width) solid var(--j-card-yellow);
+  border-radius: var(--j-radius-lg);
+  background: color-mix(in srgb, var(--j-card-yellow) 14%, var(--j-bg));
+  color: var(--j-text);
+  font-family: var(--j-font);
+  line-height: var(--j-line-height);
+}
+
+j-card[type="red"] {
+  border-color: var(--j-card-red);
+  background: color-mix(in srgb, var(--j-card-red) 10%, var(--j-bg));
+}
+
+/* カード。縦長の札が、下から出てきて少し行き過ぎ、傾いて止まる。 */
+j-card::before {
+  content: "";
+  grid-row: 1 / span 9;
+  width: 1.75rem;
+  height: 2.4rem;
+  border-radius: var(--j-radius-sm);
+  background: var(--j-card-yellow);
+  box-shadow: var(--j-shadow-md);
+  transform: rotate(8deg);
+  transform-origin: 50% 100%;
+  animation: j-card-show 0.7s var(--j-ease-header) both;
+}
+
+j-card[type="red"]::before {
+  background: var(--j-card-red);
+}
+
+j-card > * {
+  grid-column: 2;
+}
+
+j-card > [slot="label"] {
+  display: block;
+  font-weight: var(--j-font-weight-black);
+}
+
+@keyframes j-card-show {
+  0% {
+    opacity: 0;
+    transform: translateY(120%) rotate(-30deg) scale(0.6);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(8deg) scale(1);
+  }
+}
+
+/* --- j-var: モーダル ------------------------------------------------------
+ * <j-var open label="判定"><p>ゴールです。</p><div slot="footer">…</div></j-var>
+ * open があると出ます。開くと、まず「VAR確認中」がリプレイのように流れ、
+ * そのあとに中身が出ます。開け閉めは、後で offside.js が足します。
+ * 背景の暗い幕は box-shadow で描きます。 */
+j-var {
+  display: none;
+}
+
+j-var[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--j-space-md);
+  width: min(32rem, calc(100% - 2 * var(--j-space-md)));
+  height: fit-content;
+  max-height: calc(100% - 2 * var(--j-space-md));
+  margin: auto;
+  padding: var(--j-space-xl) var(--j-space-lg) var(--j-space-lg);
+  overflow: auto;
+  border-radius: var(--j-radius-xl);
+  background:
+    var(--j-gradient) top / 100% 0.5rem no-repeat,
+    var(--j-bg);
+  color: var(--j-text);
+  font-family: var(--j-font);
+  line-height: var(--j-line-height);
+  box-shadow:
+    var(--j-shadow-md),
+    0 0 0 100vmax rgb(0 0 0 / 0.55);
+}
+
+/* 「VAR確認中」の幕。走査線が同じ速さで流れ、終わると消える。 */
+j-var[open]::before {
+  content: "VAR確認中";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.12) 0 2px,
+      transparent 2px 8px
+    ),
+    var(--j-primary);
+  color: var(--j-on-primary);
+  font-size: var(--j-font-size-xl);
+  font-weight: var(--j-font-weight-black);
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  animation:
+    j-var-scan 0.8s var(--j-ease-var) infinite,
+    j-var-check 2.4s var(--j-ease-var) forwards;
+}
+
+/* label 属性は見出しとして、いちばん上に出します。 */
+j-var[open][label]::after {
+  content: attr(label);
+  order: -1;
+  font-size: var(--j-font-size-lg);
+  font-weight: var(--j-font-weight-black);
+  line-height: var(--j-line-height-tight);
+  animation: j-var-reveal 0.4s var(--j-ease-counter) 2.4s both;
+}
+
+j-var[open] > * {
+  margin: 0;
+  animation: j-var-reveal 0.4s var(--j-ease-counter) 2.4s both;
+}
+
+j-var > [slot="label"] {
+  order: -1;
+  font-size: var(--j-font-size-lg);
+  font-weight: var(--j-font-weight-black);
+  line-height: var(--j-line-height-tight);
+}
+
+j-var > [slot="footer"] {
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--j-space-xs);
+  padding-top: var(--j-space-md);
+  border-top: var(--j-border-width) solid var(--j-border);
+}
+
+@keyframes j-var-scan {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 8px, 0 0;
+  }
+}
+
+@keyframes j-var-check {
+  0%,
+  85% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes j-var-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- j-added-time: ローディング --------------------------------------------
+ * <j-added-time minutes="3" role="status">読み込み中</j-added-time>
+ * 第4審判の「+3」の掲示板。下の棒は 9割まで一気に進み、そこから
+ * 終わりそうで終わらない(99% の手前を行ったり来たり)。 */
+j-added-time {
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--j-space-xs);
+  color: var(--j-text-muted);
+  font-family: var(--j-font);
+  font-size: var(--j-font-size-sm);
+}
+
+/* 掲示板。縁はクラブの2色、盤は黒、数字は光る。 */
+j-added-time::before {
+  content: "+" attr(minutes);
+  order: -2;
+  min-width: 5.5rem;
+  padding: var(--j-space-2xs) var(--j-space-md);
+  border: 0.375rem solid transparent;
+  border-radius: var(--j-radius-md);
+  background:
+    linear-gradient(var(--j-black), var(--j-black)) padding-box,
+    var(--j-gradient) border-box;
+  color: var(--j-white);
+  font-family: var(--j-font-mono);
+  font-size: var(--j-font-size-2xl);
+  font-weight: var(--j-font-weight-black);
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 0 0.4em rgb(255 255 255 / 0.7);
+  animation:
+    j-added-time-raise 0.6s var(--j-ease-header) both,
+    j-added-time-blink 1.2s var(--j-ease-dribble) 0.6s infinite;
+}
+
+j-added-time:not([minutes])::before {
+  content: "+3";
+}
+
+/* 進みの棒。 */
+j-added-time::after {
+  content: "";
+  order: -1;
+  width: 100%;
+  min-width: 5.5rem;
+  height: 0.5rem;
+  border-radius: var(--j-radius-pill);
+  background:
+    var(--j-gradient) left / 97% 100% no-repeat,
+    var(--j-surface);
+  box-shadow: inset 0 0 0 1px var(--j-border);
+  animation:
+    j-added-time-fill 1.2s var(--j-ease-counter) both,
+    j-added-time-linger 1.6s var(--j-ease-bus) 1.2s infinite alternate;
+}
+
+@keyframes j-added-time-raise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes j-added-time-blink {
+  0%,
+  70% {
+    text-shadow: 0 0 0.4em rgb(255 255 255 / 0.7);
+  }
+  85% {
+    text-shadow: none;
+  }
+}
+
+@keyframes j-added-time-fill {
+  from {
+    background-size: 0% 100%, auto;
+  }
+  to {
+    background-size: 90% 100%, auto;
+  }
+}
+
+/* 9割で居座り、最後に慌てて 99% まで行くが、また戻される。 */
+@keyframes j-added-time-linger {
+  from {
+    background-size: 90% 100%, auto;
+  }
+  to {
+    background-size: 99% 100%, auto;
+  }
+}
+
+/* --- j-offside: エラー・404 ------------------------------------------------
+ * <j-offside code="404"><h2 slot="label">オフサイドです</h2>…<a slot="footer">…</a></j-offside>
+ * 出たとき、副審の旗が上がり、そのまま小さく振られます。
+ * code がないときは「OFFSIDE」と出ます。 */
+j-offside {
+  display: grid;
+  justify-items: center;
+  gap: var(--j-space-sm);
+  padding: var(--j-space-xl) var(--j-space-lg);
+  border-bottom: 0.375rem solid var(--j-primary);
+  border-radius: var(--j-radius-xl);
+  background: var(--j-surface);
+  color: var(--j-text);
+  font-family: var(--j-font);
+  line-height: var(--j-line-height);
+  text-align: center;
+}
+
+/* 旗。竿と、赤と黄の旗を1つの箱に重ねて描き、竿の下を軸に回します。 */
+j-offside::before {
+  content: "";
+  order: -3;
+  width: 3.25rem;
+  height: 5rem;
+  margin-left: 3rem;
+  background:
+    linear-gradient(135deg, var(--j-card-red) 50%, var(--j-card-yellow) 50%)
+      0.25rem 0 / 3rem 2rem no-repeat,
+    linear-gradient(var(--j-gray-dark), var(--j-gray-dark)) 0 0 / 0.25rem 100% no-repeat;
+  transform-origin: 0.125rem 100%;
+  animation:
+    j-offside-raise 0.9s var(--j-ease-header) both,
+    j-offside-wave 0.5s var(--j-ease-pass) 0.9s 6 alternate;
+}
+
+j-offside::after {
+  content: attr(code);
+  order: -2;
+  font-size: var(--j-font-size-2xl);
+  font-weight: var(--j-font-weight-black);
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+j-offside:not([code])::after {
+  content: "OFFSIDE";
+}
+
+j-offside > * {
+  margin: 0;
+}
+
+j-offside > [slot="label"] {
+  order: -1;
+  font-size: var(--j-font-size-lg);
+  font-weight: var(--j-font-weight-black);
+}
+
+j-offside > [slot="footer"] {
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--j-space-xs);
+  margin-top: var(--j-space-xs);
+}
+
+@keyframes j-offside-raise {
+  from {
+    transform: rotate(-150deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+
+@keyframes j-offside-wave {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(-8deg);
+  }
+}
+
+/* --- j-promotion: ページ送り ------------------------------------------------
+ * <j-promotion role="navigation" aria-label="ページ">
+ *   <a slot="previous" href="?p=1">昇格</a>
+ *   <a href="?p=1">1</a><a href="?p=2" aria-current="page">2</a>
+ *   <a slot="next" href="?p=3">降格</a>
+ * </j-promotion>
+ * 番号の前に「J」が付き、1ページ目が J1、次が J2 になります。
+ * 前のページ(slot="previous")が昇格、次のページ(slot="next")が降格です。
+ * 送りの操作は、後で offside.js が足します。 */
+j-promotion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--j-space-xs);
+  font-family: var(--j-font);
+}
+
+j-promotion > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  min-height: 2.75rem;
+  padding: var(--j-space-2xs) var(--j-space-sm);
+  border: var(--j-border-width) solid var(--j-border);
+  border-radius: var(--j-radius-pill);
+  background: var(--j-bg);
+  color: var(--j-text);
+  font-weight: var(--j-font-weight-bold);
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    transform var(--j-duration) var(--j-ease-header),
+    border-color var(--j-duration) var(--j-ease-pass);
+}
+
+j-promotion > :is(a, button, [aria-current]):not([slot])::before {
+  content: "J";
+}
+
+j-promotion > a:hover,
+j-promotion > button:hover {
+  border-color: var(--j-primary);
+  background: var(--j-bg);
+  transform: translateY(-3px);
+}
+
+j-promotion > [aria-current="page"],
+j-promotion > [aria-current="page"]:hover {
+  border-color: var(--j-primary);
+  background: var(--j-primary);
+  color: var(--j-on-primary);
+}
+
+j-promotion > [slot] {
+  gap: var(--j-space-2xs);
+}
+
+j-promotion > [slot="previous"] {
+  order: -1;
+}
+
+j-promotion > [slot="previous"]::before {
+  content: "▲";
+  font-size: 0.75em;
+}
+
+j-promotion > [slot="next"] {
+  order: 1;
+}
+
+j-promotion > [slot="next"]::after {
+  content: "▼";
+  font-size: 0.75em;
+}
+
+/* 「…」など、送り先でないものは枠を付けません。 */
+j-promotion > :not(a, button, [aria-current]) {
+  min-width: 1.5rem;
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+j-promotion > [aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* --- 動きを減らす ------------------------------------------------------------
+ * 動きを止めても、止まった形は「出し終わった」見た目になるようにしています
+ * (カードは掲げたまま、旗は上げたまま、VAR は確認を終えて中身が出たまま)。 */
+@media (prefers-reduced-motion: reduce) {
+  j-shoot,
+  j-shoot::after,
+  j-shoot:hover::after,
+  j-card::before,
+  j-var[open][label]::after,
+  j-var[open] > *,
+  j-added-time::before,
+  j-added-time::after,
+  j-offside::before,
+  j-promotion > * {
+    animation: none;
+    transition: none;
+  }
+
+  j-var[open]::before {
+    display: none;
+  }
+
+  j-added-time::after {
+    background-size: 90% 100%, auto;
   }
 }

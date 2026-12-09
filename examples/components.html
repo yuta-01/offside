@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offside — 部品</title>
+    <link rel="stylesheet" href="../offside.css" />
+    <!-- 下の style は見本の並べ方だけ。部品の見た目と動きは offside.css だけで決まります。 -->
+    <style>
+      main {
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: var(--j-space-xl) var(--j-space-md);
+      }
+      section {
+        margin-block: var(--j-space-2xl);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--j-space-md);
+        align-items: center;
+      }
+      .stack {
+        display: grid;
+        gap: var(--j-space-md);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+        gap: var(--j-space-md);
+      }
+      .themes {
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--j-space-xs) var(--j-space-md);
+        align-items: center;
+        padding: var(--j-space-sm) var(--j-space-md);
+        border: var(--j-border-width) solid var(--j-border);
+        border-radius: var(--j-radius-lg);
+        background: var(--j-bg);
+      }
+      .themes label {
+        display: inline-flex;
+        gap: var(--j-space-2xs);
+        align-items: center;
+      }
+      /* j-var の position: fixed を、この枠の中に閉じ込める(transform で枠が基準になる)。 */
+      .stage {
+        position: relative;
+        height: 22rem;
+        overflow: hidden;
+        padding: var(--j-space-md);
+        border-radius: var(--j-radius-lg);
+        background: var(--j-surface);
+        transform: translateZ(0);
+      }
+      code {
+        font-family: var(--j-font-mono);
+        font-size: var(--j-font-size-sm);
+      }
+      .note {
+        color: var(--j-text-muted);
+        font-size: var(--j-font-size-sm);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="pitch">
+      <h1>offside の部品</h1>
+      <p>j- で始まる6つの部品です。offside.css を1行読み込むだけで、見た目と動きが出ます。</p>
+
+      <!-- テーマの切り替え。この下の小さな script は見本のページのためだけです。 -->
+      <form class="themes" id="themes">
+        <strong>テーマ</strong>
+        <label><input type="radio" name="club" value="" checked /> リーグカラー</label>
+        <label><input type="radio" name="club" value="kashiwa" /> 柏(黄)</label>
+        <label><input type="radio" name="club" value="chiba" /> 千葉(黄)</label>
+        <label><input type="radio" name="club" value="urawa" /> 浦和</label>
+        <label><input type="radio" name="club" value="nagoya" /> 名古屋(2色目あり)</label>
+        <label><input type="radio" name="club" value="hiroshima" /> 広島(2色目が白)</label>
+        <button type="button" id="replay">動きをもう一度</button>
+      </form>
+
+      <div id="parts">
+        <section>
+          <h2>j-shoot ボタン</h2>
+          <p class="note">押すとボールが飛ぶ動きは、後の offside.js で付きます。今はホバーでボールを刻みます。</p>
+          <div class="row">
+            <j-shoot role="button" tabindex="0">シュート</j-shoot>
+            <j-shoot role="button" tabindex="0" appearance="outlined">パス</j-shoot>
+            <j-shoot role="button" tabindex="0" appearance="plain">バックパス</j-shoot>
+            <j-shoot role="button" tabindex="0" size="small">小さく</j-shoot>
+            <j-shoot role="button" tabindex="0" size="large">
+              <span slot="start">🥅</span>ゴールを狙う
+            </j-shoot>
+            <j-shoot role="button" tabindex="0" without-ball>ボールなし</j-shoot>
+            <j-shoot role="button" tabindex="-1" aria-disabled="true" disabled>出場停止</j-shoot>
+          </div>
+        </section>
+
+        <section>
+          <h2>j-card 警告</h2>
+          <p class="note">出たとき、審判がカードを掲げます。</p>
+          <div class="stack">
+            <j-card type="yellow" role="alert">
+              <strong slot="label">警告</strong>
+              パスワードが短すぎます。8文字以上にしてください。
+            </j-card>
+            <j-card type="red" role="alert">
+              <strong slot="label">退場</strong>
+              セッションが切れました。もう一度ログインしてください。
+            </j-card>
+            <j-card>type がないときはイエローです。</j-card>
+          </div>
+        </section>
+
+        <section>
+          <h2>j-var モーダル</h2>
+          <p class="note">
+            open があると出ます。「VAR確認中」のあとに中身が出ます。開け閉めは後の offside.js で付きます。
+            この見本では、灰色の枠の中に閉じ込めています。
+          </p>
+          <div class="stage">
+            <p>モーダルの後ろの画面です。</p>
+            <j-var open label="判定の結果" role="dialog" aria-modal="true" aria-label="判定の結果">
+              <p>ゴールが認められました。オフサイドはありません。</p>
+              <div slot="footer">
+                <j-shoot role="button" tabindex="0" appearance="outlined" without-ball>リプレイ</j-shoot>
+                <j-shoot role="button" tabindex="0">再開する</j-shoot>
+              </div>
+            </j-var>
+          </div>
+        </section>
+
+        <section>
+          <h2>j-added-time ローディング</h2>
+          <p class="note">第4審判の掲示板です。棒は9割まで進み、そこから終わりそうで終わりません。</p>
+          <div class="row">
+            <j-added-time role="status">読み込み中</j-added-time>
+            <j-added-time minutes="7" role="status">まだ読み込み中</j-added-time>
+            <j-added-time minutes="12" role="status">たぶんもうすぐ</j-added-time>
+          </div>
+        </section>
+
+        <section>
+          <h2>j-offside エラー・404</h2>
+          <p class="note">出たとき、副審の旗が上がります。</p>
+          <div class="grid">
+            <j-offside code="404">
+              <h3 slot="label">オフサイドです</h3>
+              <p>そのページは、もう少し手前にありました。</p>
+              <div slot="footer">
+                <j-shoot role="button" tabindex="0">ホームに戻る</j-shoot>
+              </div>
+            </j-offside>
+            <j-offside>
+              <h3 slot="label">送信できませんでした</h3>
+              <p>飛び出すのが早すぎました。少し待ってから送ってください。</p>
+              <div slot="footer"><a href="#">もう一度送る</a></div>
+            </j-offside>
+          </div>
+        </section>
+
+        <section>
+          <h2>j-promotion ページ送り</h2>
+          <p class="note">1ページ目が J1、次が J2 です。前のページは昇格、次のページは降格です。</p>
+          <div class="stack">
+            <j-promotion role="navigation" aria-label="ページ">
+              <a slot="previous" href="#">昇格</a>
+              <a href="#">1</a>
+              <a href="#" aria-current="page">2</a>
+              <a href="#">3</a>
+              <span aria-hidden="true">…</span>
+              <a href="#">10</a>
+              <a slot="next" href="#">降格</a>
+            </j-promotion>
+            <j-promotion role="navigation" aria-label="ページ">
+              <a slot="previous" aria-disabled="true">昇格</a>
+              <a href="#" aria-current="page">1</a>
+              <a href="#">2</a>
+              <a href="#">3</a>
+              <a slot="next" href="#">降格</a>
+            </j-promotion>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      // 見本のページのためだけの script です(offside.css は JS なしで動きます)。
+      const pitch = document.getElementById("pitch");
+      document.getElementById("themes").addEventListener("change", (e) => {
+        if (e.target.value) pitch.dataset.club = e.target.value;
+        else delete pitch.dataset.club;
+      });
+      // 部品を入れ直して、出るときの動きをもう一度見せます。
+      document.getElementById("replay").addEventListener("click", () => {
+        const parts = document.getElementById("parts");
+        parts.replaceWith(parts.cloneNode(true));
+      });
+      // ?club=kashiwa のように付けると、そのテーマで開きます(スクリーンショット用)。
+      const club = new URLSearchParams(location.search).get("club");
+      const radio = club && document.querySelector(`input[name="club"][value="${CSS.escape(club)}"]`);
+      if (radio) {
+        radio.checked = true;
+        pitch.dataset.club = club;
+      }
+    </script>
+  </body>
+</html>
