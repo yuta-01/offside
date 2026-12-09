@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offside — イージング</title>
+    <link rel="stylesheet" href="../offside.css" />
+    <!-- 下の style は見本の並べ方だけ。動きの速さの変化は offside.css の --j-ease-* で決まります。 -->
+    <style>
+      body {
+        overflow-x: clip; /* 行き過ぎるボールで、画面が横に揺れないように */
+      }
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: var(--j-space-xl) var(--j-space-md);
+      }
+      section {
+        margin-block: var(--j-space-xl);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--j-space-sm);
+        align-items: center;
+      }
+      .lanes {
+        display: grid;
+        gap: var(--j-space-md);
+        margin-top: var(--j-space-lg);
+      }
+      .lane {
+        display: grid;
+        gap: var(--j-space-2xs);
+      }
+      .lane code {
+        font-family: var(--j-font-mono);
+        font-size: var(--j-font-size-sm);
+      }
+      .lane small {
+        color: var(--j-text-muted);
+      }
+      .pitch {
+        position: relative;
+        height: 3rem;
+        border: var(--j-border-width) solid var(--j-border);
+        border-radius: var(--j-radius-pill);
+        background: var(--j-surface);
+      }
+      .ball {
+        position: absolute;
+        top: 50%;
+        left: 0.375rem;
+        width: 2rem;
+        height: 2rem;
+        margin-top: -1rem;
+        border-radius: 50%;
+        background: var(--j-primary);
+        transition: transform 1.2s var(--ease);
+      }
+      /* 右端まで: 幅いっぱいから、ボールの幅と左右の間をひく */
+      .lanes.kicked .ball {
+        transform: translateX(calc(var(--lane-width, 36rem) - 2.75rem));
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>offside のイージング</h1>
+      <p>
+        動きの速さの変化を、サッカー用語の CSS 変数で用意しています。
+        自分の要素にも <code>transition: transform 300ms var(--j-ease-counter);</code> のように使えます。
+      </p>
+
+      <section>
+        <h2>見比べる</h2>
+        <p>「キックオフ」で、全部のボールが同じ時間(1.2秒)で右へ動きます。もう一度押すと戻ります。</p>
+        <div class="row">
+          <button type="button" id="kick">キックオフ</button>
+        </div>
+
+        <div class="lanes" id="lanes">
+          <div class="lane">
+            <code>--j-ease-counter</code>
+            <small>カウンター: 一気に出て、ふわっと止まる</small>
+            <div class="pitch"><div class="ball" style="--ease: var(--j-ease-counter)"></div></div>
+          </div>
+          <div class="lane">
+            <code>--j-ease-bus</code>
+            <small>バスを停める: なかなか動かず、最後に慌てて動く</small>
+            <div class="pitch"><div class="ball" style="--ease: var(--j-ease-bus)"></div></div>
+          </div>
+          <div class="lane">
+            <code>--j-ease-dive</code>
+            <small>ダイブ: ためてから大げさに倒れ、勢いあまる</small>
+            <div class="pitch"><div class="ball" style="--ease: var(--j-ease-dive)"></div></div>
+          </div>
+          <div class="lane">
+            <code>--j-ease-pass</code>
+            <small>パス: 素直に出して素直に止める</small>
+            <div class="pitch"><div class="ball" style="--ease: var(--j-ease-pass)"></div></div>
+          </div>
+          <div class="lane">
+            <code>--j-ease-header</code>
+            <small>ヘディング: 少し行き過ぎて、すっと戻る</small>
+            <div class="pitch"><div class="ball" style="--ease: var(--j-ease-header)"></div></div>
+          </div>
+          <div class="lane">
+            <code>--j-ease-dribble</code>
+            <small>ドリブル: 細かいタッチで刻んで進む</small>
+            <div class="pitch"><div class="ball" style="--ease: var(--j-ease-dribble)"></div></div>
+          </div>
+          <div class="lane">
+            <code>--j-ease-var</code>
+            <small>VAR: 同じ速さで淡々とリプレイ</small>
+            <div class="pitch"><div class="ball" style="--ease: var(--j-ease-var)"></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // 見本の操作だけ。ボールの行き先(レーンの幅)を測り、クラスを付け外しします。
+      const lanes = document.getElementById("lanes");
+      const setWidth = () => {
+        const pitch = lanes.querySelector(".pitch");
+        lanes.style.setProperty("--lane-width", pitch.clientWidth + "px");
+      };
+      setWidth();
+      window.addEventListener("resize", setWidth);
+      document.getElementById("kick").addEventListener("click", () => {
+        lanes.classList.toggle("kicked");
+      });
+    </script>
+  </body>
+</html>
