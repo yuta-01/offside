@@ -4,11 +4,11 @@
  *
  * 並び:
  *   1. 変数(:root)   色 → 角丸 → 書体 → 余白 → 影・線 → 動き → イージング
- *   2. 素の要素       box-sizing / body / 見出し / リンク / ボタン / 入力
+ *   2. クラブのテーマ [data-club="<スラッグ>"]  J1 → J2 → J3 の60クラブ
+ *   3. 素の要素       box-sizing / body / 見出し / リンク / ボタン / 入力
  *
  * 後で足すもの(この並びの後ろに足す):
- *   - クラブのテーマ [data-club="<スラッグ>"](1. の後ろ)
- *   - j- で始まる部品(2. の後ろ)
+ *   - j- で始まる部品(3. の後ろ)
  */
 
 /* ========================================================================
@@ -17,7 +17,7 @@
 
 :root {
   /* --- 色 ---------------------------------------------------------------
-   * 既定はJリーグのリーグカラー。クラブのテーマは --j-primary と
+   * 既定はJリーグのリーグカラー。クラブのテーマ(2.)は --j-primary と
    * --j-secondary / --j-shade を上書きします。 */
   --j-black: #000000;
   --j-white: #ffffff;
@@ -105,7 +105,555 @@
 }
 
 /* ========================================================================
- * 2. 素の要素
+ * 2. クラブのテーマ
+ *
+ * <div data-club="kashima"> のように付けると、その中の色がクラブの色になります。
+ * スラッグは jleague.jp のクラブの URL(https://www.jleague.jp/club/<スラッグ>/)と同じ。
+ * 色は J.League Brand Guide の Club Color Gradients(2026/27 Season)の値です。
+ * 2色目は公式の分け方どおり、--j-secondary か --j-shade のどちらか一方だけを持ちます。
+ * --j-on-primary / --j-on-secondary は、黒と白のうちコントラスト比の高いほうです。
+ * 中身は scripts/clubs.mjs から scripts/build-themes.mjs で書き出します。
+ * ===================================================================== */
+
+/* @club-themes:begin — scripts/build-themes.mjs が書きます。手で直さない。 */
+
+/* どのクラブでも、2色目は一度リーグカラーに戻してから上書きします
+ * (入れ子にしたとき、外のクラブの2色目が残らないように)。
+ * --j-focus などは :root で値が決まるので、ここで書き直します。 */
+[data-club] {
+  --j-secondary: var(--j-white);
+  --j-on-secondary: var(--j-black);
+  --j-shade: var(--j-gray-dark);
+  --j-focus: var(--j-primary);
+  --j-focus-ring: 0 0 0 3px var(--j-bg), 0 0 0 6px var(--j-focus);
+}
+
+/* --- J1 ------------------------------------------------------------------ */
+
+/* 鹿島アントラーズ */
+[data-club="kashima"] {
+  --j-primary: #b8193f;
+  --j-on-primary: var(--j-white);
+  --j-shade: #830017;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* 水戸ホーリーホック */
+[data-club="mito"] {
+  --j-primary: #1d2088;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #005ca2;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 浦和レッズ */
+[data-club="urawa"] {
+  --j-primary: #ed1a3b;
+  --j-on-primary: var(--j-black);
+  --j-shade: #b60006;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* ジェフユナイテッド千葉 */
+[data-club="chiba"] {
+  --j-primary: #ffdd00;
+  --j-on-primary: var(--j-black);
+  --j-shade: #ceac00;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* 柏レイソル */
+[data-club="kashiwa"] {
+  --j-primary: #fff200;
+  --j-on-primary: var(--j-black);
+  --j-shade: #cec000;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* FC東京 */
+[data-club="ftokyo"] {
+  --j-primary: #000a6e;
+  --j-on-primary: var(--j-white);
+  --j-shade: #0a0040;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* 東京ヴェルディ */
+[data-club="tokyov"] {
+  --j-primary: #046a38;
+  --j-on-primary: var(--j-white);
+  --j-shade: #003f10;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* FC町田ゼルビア */
+[data-club="machida"] {
+  --j-primary: #0061af;
+  --j-on-primary: var(--j-white);
+  --j-shade: #00347f;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* 川崎フロンターレ */
+[data-club="kawasakif"] {
+  --j-primary: #25b9fe;
+  --j-on-primary: var(--j-black);
+  --j-shade: #0089cb;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* 横浜F・マリノス */
+[data-club="yokohamafm"] {
+  --j-primary: #034ea2;
+  --j-on-primary: var(--j-white);
+  --j-shade: #002072;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* 清水エスパルス */
+[data-club="shimizu"] {
+  --j-primary: #ff8709;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #004067;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 名古屋グランパス */
+[data-club="nagoya"] {
+  --j-primary: #d80c18;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #f8b500;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 京都サンガF.C. */
+[data-club="kyoto"] {
+  --j-primary: #72246c;
+  --j-on-primary: var(--j-white);
+  --j-shade: #450041;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* ガンバ大阪 */
+[data-club="gosaka"] {
+  --j-primary: #003287;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #000000;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* セレッソ大阪 */
+[data-club="cosaka"] {
+  --j-primary: #d0005c;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #1e2380;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* ヴィッセル神戸 */
+[data-club="kobe"] {
+  --j-primary: #a9002e;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #000000;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* ファジアーノ岡山 */
+[data-club="okayama"] {
+  --j-primary: #b10342;
+  --j-on-primary: var(--j-white);
+  --j-shade: #7c001b;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* サンフレッチェ広島 */
+[data-club="hiroshima"] {
+  --j-primary: #583f99;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #ffffff;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* アビスパ福岡 */
+[data-club="fukuoka"] {
+  --j-primary: #002159;
+  --j-on-primary: var(--j-white);
+  --j-shade: #00002e;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* V・ファーレン長崎 */
+[data-club="nagasaki"] {
+  --j-primary: #17479e;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #ea6000;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* --- J2 ------------------------------------------------------------------ */
+
+/* 北海道コンサドーレ札幌 */
+[data-club="sapporo"] {
+  --j-primary: #d71920;
+  --j-on-primary: var(--j-white);
+  --j-shade: #a10000;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* ヴァンラーレ八戸 */
+[data-club="hachinohe"] {
+  --j-primary: #0db14b;
+  --j-on-primary: var(--j-black);
+  --j-shade: #008218;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* ベガルタ仙台 */
+[data-club="sendai"] {
+  --j-primary: #ffc20e;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #364394;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* ブラウブリッツ秋田 */
+[data-club="akita"] {
+  --j-primary: #0066b3;
+  --j-on-primary: var(--j-white);
+  --j-shade: #003983;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* モンテディオ山形 */
+[data-club="yamagata"] {
+  --j-primary: #1a1a7c;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #756bc2;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* いわきFC */
+[data-club="iwaki"] {
+  --j-primary: #c11830;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #1c2652;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 栃木シティ */
+[data-club="tochigic"] {
+  --j-primary: #001231;
+  --j-on-primary: var(--j-white);
+  --j-shade: #01000b;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* RB大宮アルディージャ */
+[data-club="omiya"] {
+  --j-primary: #001d46;
+  --j-on-primary: var(--j-white);
+  --j-shade: #00001d;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* 横浜FC */
+[data-club="yokohamafc"] {
+  --j-primary: #00aeef;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #023f88;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 湘南ベルマーレ */
+[data-club="shonan"] {
+  --j-primary: #82c039;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #005ca7;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* ヴァンフォーレ甲府 */
+[data-club="kofu"] {
+  --j-primary: #0066b3;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #a6093d;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* アルビレックス新潟 */
+[data-club="niigata"] {
+  --j-primary: #ff4800;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #001ec8;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* カターレ富山 */
+[data-club="toyama"] {
+  --j-primary: #17479e;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #a50034;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* ジュビロ磐田 */
+[data-club="iwata"] {
+  --j-primary: #659ad2;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #ffffff;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 藤枝MYFC */
+[data-club="fujieda"] {
+  --j-primary: #8a4083;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #b0b3d6;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 徳島ヴォルティス */
+[data-club="tokushima"] {
+  --j-primary: #13294b;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #007749;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* FC今治 */
+[data-club="imabari"] {
+  --j-primary: #003273;
+  --j-on-primary: var(--j-white);
+  --j-shade: #000446;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* サガン鳥栖 */
+[data-club="tosu"] {
+  --j-primary: #00acd4;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #ef5da2;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 大分トリニータ */
+[data-club="oita"] {
+  --j-primary: #140a8c;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #ffd700;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* テゲバジャーロ宮崎 */
+[data-club="miyazaki"] {
+  --j-primary: #e31c79;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #ffffff;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* --- J3 ------------------------------------------------------------------ */
+
+/* 福島ユナイテッドFC */
+[data-club="fukushima"] {
+  --j-primary: #e60012;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #000000;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 栃木SC */
+[data-club="tochigi"] {
+  --j-primary: #fff200;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #0066b3;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* ザスパ群馬 */
+[data-club="gunma"] {
+  --j-primary: #002c5b;
+  --j-on-primary: var(--j-white);
+  --j-shade: #000431;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* SC相模原 */
+[data-club="sagamihara"] {
+  --j-primary: #005151;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #000000;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 松本山雅FC */
+[data-club="matsumoto"] {
+  --j-primary: #00823e;
+  --j-on-primary: var(--j-white);
+  --j-shade: #005612;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* AC長野パルセイロ */
+[data-club="nagano"] {
+  --j-primary: #f26522;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #343465;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* ツエーゲン金沢 */
+[data-club="kanazawa"] {
+  --j-primary: #cf001c;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #0e0000;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* FC岐阜 */
+[data-club="gifu"] {
+  --j-primary: #006a44;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #fbdb65;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* レイラック滋賀FC */
+[data-club="shiga"] {
+  --j-primary: #5db8e9;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #915da3;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* FC大阪 */
+[data-club="fosaka"] {
+  --j-primary: #71c9f1;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #231f20;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 奈良クラブ */
+[data-club="nara"] {
+  --j-primary: #011d64;
+  --j-on-primary: var(--j-white);
+  --j-shade: #030038;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* ガイナーレ鳥取 */
+[data-club="tottori"] {
+  --j-primary: #70bf4f;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #1d3a5b;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* レノファ山口FC */
+[data-club="yamaguchi"] {
+  --j-primary: #f26322;
+  --j-on-primary: var(--j-black);
+  --j-shade: #bd2f00;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* カマタマーレ讃岐 */
+[data-club="sanuki"] {
+  --j-primary: #5da9dd;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #00aabe;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 愛媛FC */
+[data-club="ehime"] {
+  --j-primary: #f7941d;
+  --j-on-primary: var(--j-black);
+  --j-shade: #c46500;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* 高知ユナイテッドSC */
+[data-club="kochi"] {
+  --j-primary: #b8292f;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #005533;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* ギラヴァンツ北九州 */
+[data-club="kitakyushu"] {
+  --j-primary: #fff200;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #24135f;
+  --j-on-secondary: var(--j-white);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* ロアッソ熊本 */
+[data-club="kumamoto"] {
+  --j-primary: #ae271f;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #babcbe;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* 鹿児島ユナイテッドFC */
+[data-club="kagoshima"] {
+  --j-primary: #1b315e;
+  --j-on-primary: var(--j-white);
+  --j-shade: #000a34;
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-shade));
+}
+
+/* FC琉球 */
+[data-club="ryukyu"] {
+  --j-primary: #c61d23;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #d1be6b;
+  --j-on-secondary: var(--j-black);
+  --j-gradient: linear-gradient(135deg, var(--j-primary), var(--j-secondary));
+}
+
+/* @club-themes:end */
+
+/* ========================================================================
+ * 3. 素の要素
  * ===================================================================== */
 
 *,
