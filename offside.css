@@ -1,0 +1,243 @@
+/*!
+ * offside.css — ギャグのJリーグ UI ライブラリ
+ * 依存なし。この1ファイルを読み込むだけで使えます。
+ *
+ * 並び:
+ *   1. 変数(:root)   色 → 角丸 → 書体 → 余白 → 影・線
+ *   2. 素の要素       box-sizing / body / 見出し / リンク / ボタン / 入力
+ *
+ * 後で足すもの(この並びの後ろに足す):
+ *   - イージングの変数 --j-ease-*(1. の末尾)
+ *   - クラブのテーマ [data-club="<スラッグ>"](1. の後ろ)
+ *   - j- で始まる部品(2. の後ろ)
+ */
+
+/* ========================================================================
+ * 1. 変数
+ * ===================================================================== */
+
+:root {
+  /* --- 色 ---------------------------------------------------------------
+   * 既定はJリーグのリーグカラー。クラブのテーマは --j-primary と
+   * --j-secondary / --j-shade を上書きします。 */
+  --j-black: #000000;
+  --j-white: #ffffff;
+  --j-gray-dark: #656565;
+  --j-gray-light: #e5e5e5;
+
+  --j-primary: var(--j-black);
+  --j-on-primary: var(--j-white);
+  --j-secondary: var(--j-white);
+  --j-on-secondary: var(--j-black);
+  --j-shade: var(--j-gray-dark);
+  --j-gradient: linear-gradient(135deg, var(--j-gray-dark), var(--j-gray-light));
+
+  --j-bg: var(--j-white);
+  --j-surface: #f5f5f5;
+  --j-text: #1a1a1a;
+  --j-text-muted: var(--j-gray-dark);
+  --j-border: #cfcfcf;
+  --j-focus: var(--j-primary);
+
+  /* --- 角丸 ------------------------------------------------------------- */
+  --j-radius-sm: 0.5rem;
+  --j-radius-md: 0.875rem;
+  --j-radius-lg: 1.25rem;
+  --j-radius-xl: 1.75rem;
+  --j-radius-pill: 999px;
+
+  /* --- 書体 -------------------------------------------------------------
+   * ui-rounded から始まる system の並び。Web フォントは読み込みません。 */
+  --j-font:
+    ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN",
+    "Hiragino Maru Gothic Pro", "BIZ UDGothic", "Arial Rounded MT Bold",
+    system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI",
+    "Noto Sans JP", sans-serif;
+  --j-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --j-font-size-sm: 0.875rem;
+  --j-font-size-md: 1rem;
+  --j-font-size-lg: 1.25rem;
+  --j-font-size-xl: 1.625rem;
+  --j-font-size-2xl: 2.125rem;
+
+  --j-font-weight-normal: 400;
+  --j-font-weight-bold: 700;
+  --j-font-weight-black: 800;
+  --j-line-height: 1.7;
+  --j-line-height-tight: 1.25;
+
+  /* --- 余白 ------------------------------------------------------------- */
+  --j-space-2xs: 0.25rem;
+  --j-space-xs: 0.5rem;
+  --j-space-sm: 0.75rem;
+  --j-space-md: 1rem;
+  --j-space-lg: 1.5rem;
+  --j-space-xl: 2rem;
+  --j-space-2xl: 3rem;
+
+  /* --- 影・線 ----------------------------------------------------------- */
+  --j-border-width: 2px;
+  --j-focus-ring: 0 0 0 3px var(--j-bg), 0 0 0 6px var(--j-focus);
+  --j-shadow-sm: 0 2px 6px rgb(0 0 0 / 0.08);
+  --j-shadow-md: 0 6px 18px rgb(0 0 0 / 0.12);
+
+  /* --- 動き ------------------------------------------------------------- */
+  --j-duration: 160ms;
+}
+
+/* ========================================================================
+ * 2. 素の要素
+ * ===================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--j-bg);
+  color: var(--j-text);
+  font-family: var(--j-font);
+  font-size: var(--j-font-size-md);
+  line-height: var(--j-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- 見出し ------------------------------------------------------------- */
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--j-space-sm);
+  font-family: var(--j-font);
+  font-weight: var(--j-font-weight-black);
+  line-height: var(--j-line-height-tight);
+  letter-spacing: 0.01em;
+}
+
+h1 {
+  font-size: var(--j-font-size-2xl);
+}
+
+h2 {
+  font-size: var(--j-font-size-xl);
+}
+
+h3 {
+  font-size: var(--j-font-size-lg);
+}
+
+/* --- リンク ------------------------------------------------------------- */
+a {
+  color: var(--j-primary);
+  font-weight: var(--j-font-weight-bold);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  border-radius: var(--j-radius-sm);
+  transition: background-color var(--j-duration);
+}
+
+a:hover {
+  background: var(--j-gray-light);
+}
+
+a:focus-visible {
+  outline: none;
+  box-shadow: var(--j-focus-ring);
+}
+
+/* --- ボタン(端が丸い形) ----------------------------------------------- */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--j-space-xs);
+  min-height: 2.75rem;
+  padding: var(--j-space-xs) var(--j-space-lg);
+  border: var(--j-border-width) solid var(--j-primary);
+  border-radius: var(--j-radius-pill);
+  background: var(--j-primary);
+  color: var(--j-on-primary);
+  font: inherit;
+  font-weight: var(--j-font-weight-bold);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    transform var(--j-duration),
+    box-shadow var(--j-duration),
+    opacity var(--j-duration);
+}
+
+button:hover {
+  box-shadow: var(--j-shadow-md);
+  transform: translateY(-1px);
+}
+
+button:active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--j-focus-ring);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* --- 入力 --------------------------------------------------------------- */
+input {
+  min-height: 2.75rem;
+  padding: var(--j-space-xs) var(--j-space-md);
+  border: var(--j-border-width) solid var(--j-border);
+  border-radius: var(--j-radius-lg);
+  background: var(--j-bg);
+  color: var(--j-text);
+  font: inherit;
+  transition:
+    border-color var(--j-duration),
+    box-shadow var(--j-duration);
+}
+
+input::placeholder {
+  color: var(--j-text-muted);
+}
+
+input:hover {
+  border-color: var(--j-shade);
+}
+
+input:focus-visible {
+  outline: none;
+  border-color: var(--j-focus);
+  box-shadow: var(--j-focus-ring);
+}
+
+input:disabled {
+  background: var(--j-surface);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--j-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a,
+  button,
+  input {
+    transition: none;
+  }
+}
