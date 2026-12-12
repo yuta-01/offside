@@ -92,6 +92,8 @@ test("ブラウザで offside.js が動く(scripts/check-js.html)", { skip: chro
         "--no-first-run",
         "--no-default-browser-check",
         "--allow-file-access-from-files",
+        // 書体(Google Fonts)は読みに行かない。ネットにつながらなくても同じ結果になるように。
+        "--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND, MAP fonts.gstatic.com ~NOTFOUND",
         `--user-data-dir=${profile}`,
         "--virtual-time-budget=20000",
         "--dump-dom",

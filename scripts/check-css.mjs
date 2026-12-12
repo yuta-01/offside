@@ -20,7 +20,10 @@ function rules(source) {
   let selector = "";
   for (let i = 0; i < source.length; i++) {
     const c = source[i];
-    if (c === "{") {
+    // 波かっこのない文(@import など)は飛ばす。
+    if (c === ";" && depth === 0) {
+      start = i + 1;
+    } else if (c === "{") {
       if (depth === 0) {
         selector = source.slice(start, i).trim();
         start = i + 1;
@@ -46,6 +49,10 @@ const decl = (body, prop) => {
 };
 
 const rootRule = ruleFor(":root")[0];
+// 部品の中だけで決める変数(--j-shoot-pad など)。
+const localVars = new Set(
+  all.filter((r) => r.selector !== ":root").flatMap((r) => [...r.body.matchAll(/(--j-[\w-]+)\s*:/g)].map((m) => m[1])),
+);
 const vars = new Map(
   [...(rootRule?.body ?? "").matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(
     (m) => [m[1], m[2].replace(/\s+/g, " ").trim()],
@@ -83,7 +90,6 @@ test("色の変数が並んでいる", () => {
     "--j-shade",
     "--j-black",
     "--j-white",
-    "--j-gradient",
   ]) {
     assert.ok(vars.has(name), `${name} がありません`);
   }
@@ -94,9 +100,14 @@ test("既定の色はJリーグのリーグカラー", () => {
   assert.equal(hex("--j-black"), "#000000");
   assert.equal(hex("--j-white"), "#ffffff");
   assert.equal(hex("--j-primary"), "#000000");
-  const grad = resolve(vars.get("--j-gradient")).toLowerCase();
-  assert.match(grad, /#656565/);
-  assert.match(grad, /#e5e5e5/);
+  assert.equal(hex("--j-on-primary"), "#ffffff");
+});
+
+test("--j-gradient はどこにもない(部品・examples・demo は単色)", () => {
+  assert.doesNotMatch(css, /--j-gradient/, "offside.css");
+  for (const p of ["index.html", "demo/demo.css", "demo/demo.js", "examples/base.html", "examples/components.html", "examples/reactions.html", "examples/easing.html", "examples/themes.html"]) {
+    assert.doesNotMatch(read(p), /--j-gradient/, p);
+  }
 });
 
 test("角丸・書体・余白の変数が並んでいる", () => {
@@ -113,19 +124,51 @@ test("角丸は大きめ", () => {
   assert.ok(px(vars.get("--j-radius-pill")) >= 999, "--j-radius-pill が丸い端になりません");
 });
 
-test("書体は ui-rounded から始まる system の並び", () => {
+test("書体は Inter → Noto Sans JP の順で、丸ゴシックの指定がない", () => {
   const font = vars.get("--j-font");
   assert.ok(font, "--j-font がありません");
-  assert.match(font, /^ui-rounded\s*,/);
-  assert.match(font, /system-ui/);
+  assert.match(font, /^Inter\s*,\s*"Noto Sans JP"\s*,/);
   assert.match(font, /sans-serif$/);
+  for (const r of all) {
+    const f = decl(r.body, "font-family");
+    if (f && f !== "var(--j-font)" && f !== "var(--j-font-mono)") {
+      assert.ok(r.selector.startsWith("@font-face"), `${r.selector} の font-family: ${f}`);
+    }
+  }
+  assert.doesNotMatch(css, /rounded|Maru|丸/i, "丸ゴシックの指定が残っています");
 });
 
-test("Web フォントを読み込んでいない", () => {
-  assert.doesNotMatch(css, /@import/i, "@import があります");
-  assert.doesNotMatch(css, /@font-face/i, "@font-face があります");
-  assert.doesNotMatch(css, /url\(/i, "url() があります");
-  assert.doesNotMatch(css, /fonts\.googleapis|fonts\.gstatic/i);
+test("頭で Google Fonts の Inter(500・700・900)と Noto Sans JP(500・800・900)を読み込む", () => {
+  const first = css.trim().match(/^@import url\("([^"]+)"\);/)?.[1] ?? "";
+  assert.match(first, /^https:\/\/fonts\.googleapis\.com\/css2\?/, "最初の規則が Google Fonts の @import ではありません");
+  assert.match(first, /family=Inter:wght@500;700;900/);
+  assert.match(first, /family=Noto\+Sans\+JP:wght@500;800;900/);
+  assert.equal((css.match(/@import/g) ?? []).length, 1);
+});
+
+test("Inter は size-adjust で 110%、ベースラインは -4%", () => {
+  const faces = all.filter((r) => r.selector === "@font-face");
+  const inter = faces.find((r) => /^"?Inter"?$/.test(decl(r.body, "font-family") ?? ""));
+  assert.ok(inter, "Inter の @font-face がありません");
+  assert.equal(decl(inter.body, "size-adjust"), "110%");
+  // Inter の元の値(ascent 96.9%・descent 24.2%)から、ベースラインを 4%(110% の大きさで)下げる。
+  const pct = (p) => Number(decl(inter.body, p)?.replace("%", ""));
+  assert.ok(Math.abs((pct("ascent-override") - 96.9) * 1.1 - 4) < 0.1, "ascent-override");
+  assert.ok(Math.abs((24.2 - pct("descent-override")) * 1.1 - 4) < 0.1, "descent-override");
+  assert.match(decl(inter.body, "src"), /fonts\.gstatic\.com\/s\/inter\//);
+});
+
+test("日本語の組み方(line-break・palt・見出しの auto-phrase と balance)", () => {
+  const ja = ruleFor(":lang(ja)").find((r) => decl(r.body, "line-break"));
+  assert.ok(ja, ":lang(ja) がありません");
+  assert.equal(decl(ja.body, "line-break"), "strict");
+  assert.match(decl(ja.body, "font-feature-settings"), /"palt"/);
+  for (const sel of ["h1", "h2", "h3"]) {
+    const r = ruleFor(sel).find((x) => decl(x.body, "word-break"));
+    assert.ok(r, `${sel} に word-break がありません`);
+    assert.equal(decl(r.body, "word-break"), "auto-phrase");
+    assert.equal(decl(r.body, "text-wrap"), "balance");
+  }
 });
 
 test("ボタンは端が丸い形", () => {
@@ -136,8 +179,8 @@ test("ボタンは端が丸い形", () => {
   assert.ok(px(radius) >= 999, `button の角丸が丸い端になりません: ${radius}`);
 });
 
-test("素の要素が丸っこく見える", () => {
-  for (const sel of ["button", "input", "a"]) {
+test("素の要素の形と書体", () => {
+  for (const sel of ["button", "input"]) {
     const r = ruleFor(sel).find((x) => decl(x.body, "border-radius"));
     assert.ok(r, `${sel} に border-radius がありません`);
     assert.ok(px(decl(r.body, "border-radius")) >= 8, `${sel} の角丸が小さすぎます`);
@@ -153,9 +196,9 @@ test("素の要素が丸っこく見える", () => {
   }
 });
 
-test("規則の中で使う変数は、すべて :root にある", () => {
+test("規則の中で使う変数は、すべて :root か、その部品の中にある", () => {
   const used = new Set([...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]));
-  const missing = [...used].filter((n) => !vars.has(n));
+  const missing = [...used].filter((n) => !vars.has(n) && !localVars.has(n));
   assert.deepEqual(missing, []);
 });
 
@@ -239,7 +282,20 @@ test("各クラブは --j-primary と、--j-secondary か --j-shade の一方だ
     if (c.secondary) assert.equal(v.get("--j-secondary"), c.secondary.toLowerCase());
     else assert.equal(v.get("--j-shade"), c.shade.toLowerCase());
     assert.ok(v.has("--j-on-primary"), `${c.slug} の --j-on-primary`);
-    assert.ok(v.has("--j-gradient"), `${c.slug} の --j-gradient`);
+    assert.ok(!v.has("--j-gradient"), `${c.slug} に --j-gradient があります`);
+  }
+});
+
+test("--j-on-primary は白が基本で、Primary が黄色のクラブだけ黒", () => {
+  const black = clubRules.filter((r) => varsOf(r).get("--j-on-primary") === "var(--j-black)").map(slugOf);
+  const white = clubRules.filter((r) => varsOf(r).get("--j-on-primary") === "var(--j-white)").map(slugOf);
+  assert.equal(black.length + white.length, 60);
+  assert.deepEqual(black.sort(), ["chiba", "kashiwa", "kitakyushu", "sendai", "tochigi"]);
+  for (const slug of black) assert.ok(themes.isYellow(CLUBS.find((c) => c.slug === slug).primary), slug);
+  // 黒にしたクラブは、黒のほうが読める(白より黒のコントラスト比が高い)。
+  for (const slug of black) {
+    const p = CLUBS.find((c) => c.slug === slug).primary;
+    assert.ok(themes.contrast(p, "#000000") > themes.contrast(p, "#ffffff"), slug);
   }
 });
 
@@ -334,7 +390,7 @@ test("6つの部品に、それぞれ規則がある", () => {
 });
 
 test("各部品は、テーマの変数とイージングの変数を使っている", () => {
-  const theme = /var\(--j-(primary|on-primary|secondary|on-secondary|shade|gradient)\)/;
+  const theme = /var\(--j-(primary|on-primary|secondary|on-secondary|shade)\)/;
   for (const tag of PARTS) {
     const body = partRules(tag).map((r) => r.body).join("\n");
     if (tag !== "j-card") assert.match(body, theme, `${tag} がクラブの色を使っていません`);
@@ -407,3 +463,26 @@ test("examples/components.html に6つの部品と、黄色のクラブを含む
 // --- offside.js -----------------------------------------------------------------
 
 await import("./check-js.mjs");
+
+// --- 押せるものの大きさ -----------------------------------------------------------
+
+test("ボタンなど押せるものの高さは 44px 以上", () => {
+  const pressable = /^(button|input|j-shoot|j-promotion > \*)(\[[^\]]+\])*$/;
+  const checked = new Set();
+  for (const r of all) {
+    if (r.selector.startsWith("@")) continue;
+    for (const sel of selectorsOf(r).filter((s) => pressable.test(s))) {
+      if (sel.startsWith("input[type=")) continue;
+      const h = decl(r.body, "min-height");
+      if (h) {
+        assert.ok(px(h) >= 44, `${sel} の min-height: ${h}`);
+        checked.add(sel.replace(/\[.*$/, ""));
+      }
+      const height = decl(r.body, "height");
+      if (height) assert.ok(px(height) >= 44, `${sel} の height: ${height}`);
+    }
+  }
+  assert.deepEqual([...checked].sort(), ["button", "input", "j-promotion > *", "j-shoot"]);
+  const p = ruleFor("j-promotion > *")[0];
+  assert.ok(px(decl(p.body, "min-width")) >= 44, "j-promotion の番号の幅");
+});

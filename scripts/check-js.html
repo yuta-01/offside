@@ -102,16 +102,16 @@
         check("開くと j-show が出る", events.includes("j-show"), events);
         check("開くとフォーカスが中に入る", v.contains(document.activeElement), document.activeElement?.id);
         check("「VAR確認中」の間は aria-busy", v.getAttribute("aria-busy") === "true");
-        const veil = getComputedStyle(v, "::before");
-        check("「VAR確認中」が出ている", veil.content.includes("VAR確認中") && veil.visibility === "visible", veil.content);
+        const badge = getComputedStyle(v, "::before");
+        check("「VAR」の札が出ている", badge.content.includes("VAR") && badge.visibility === "visible", badge.content);
+        const band = v.getAnimations().find((a) => a.animationName === "j-var-check");
+        check("判定中の帯が流れている", band && band.playState === "running", band?.playState);
         const body = v.querySelector("p");
         check("確認中は中身がまだ出ていない", Number(getComputedStyle(body).opacity) < 0.5, getComputedStyle(body).opacity);
         check("確認中は j-after-show がまだ", !events.includes("j-after-show"), events);
 
         // headless の仮の時計では CSS の動きが進まないので、動きを 3.2 秒先へ送ります。
-        for (const a of v.getAnimations({ subtree: true })) {
-          if (a.animationName !== "j-var-scan") a.currentTime = 3200;
-        }
+        for (const a of v.getAnimations({ subtree: true })) a.currentTime = 3200;
         await wait(50);
         check("確認のあとに j-after-show が出る", events.includes("j-after-show"), events);
         check("確認のあとに中身が出る", Number(getComputedStyle(body).opacity) === 1, getComputedStyle(body).opacity);
@@ -190,7 +190,7 @@
         check("番号を押すと J1 になる", p.page === 1 && changes.at(-1).source === "page");
         p.page = 3;
         check("page に入れても変わる", p.page === 3 && changes.at(-1).page === 3);
-        check("今のページの文字は J3", getComputedStyle(items[3], "::before").content === '"J"' && items[3].textContent === "3");
+        check("今のページの文字は 3(前に J などを足さない)", getComputedStyle(items[3], "::before").content === "none" && items[3].textContent === "3");
 
         // --- 全体
         check("シャドウ DOM を使っていない", [...document.querySelectorAll("j-shoot, j-var, j-promotion")].every((el) => !el.shadowRoot));

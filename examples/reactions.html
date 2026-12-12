@@ -51,39 +51,39 @@
         <h2>j-shoot 押すとボールが飛ぶ</h2>
         <p class="note">Tab で選び、Enter か Space でも押せます。click はふつうのボタンと同じに使えます。</p>
         <div class="row">
-          <j-shoot id="shoot">シュート</j-shoot>
-          <j-shoot appearance="outlined" size="large"><span slot="start">🥅</span>ゴールを狙う</j-shoot>
-          <j-shoot appearance="plain">バックパス</j-shoot>
-          <j-shoot disabled>出場停止</j-shoot>
+          <j-shoot id="shoot">送信する</j-shoot>
+          <j-shoot appearance="outlined">下書きに戻す</j-shoot>
+          <j-shoot appearance="plain">取り消す</j-shoot>
+          <j-shoot disabled>使えません</j-shoot>
         </div>
         <p class="log" id="shoot-log" aria-live="polite"></p>
       </section>
 
       <section>
-        <h2>j-var 開くと、まず VAR が確認する</h2>
-        <p class="note">「VAR確認中」のあとに中身が出ます。Esc か、外側を押すと閉じます。開いている間、Tab は中を回ります。</p>
+        <h2>j-var 開くと、まず VAR が判定する</h2>
+        <p class="note">判定中の帯が流れ、そのあと中身が出ます。Esc か、外側を押すと閉じます。開いている間、Tab は中を回ります。</p>
         <div class="row">
-          <j-shoot data-var="open var-goal">判定を見る</j-shoot>
+          <j-shoot data-var="open var-goal">保存する</j-shoot>
         </div>
-        <j-var id="var-goal" label="判定の結果">
-          <p>ゴールが認められました。オフサイドはありません。</p>
+        <j-var id="var-goal" label="変更を保存しますか">
+          <p>保存すると、前の内容には戻せません。</p>
           <div slot="footer">
-            <j-shoot appearance="outlined" without-ball data-var="close">取り消す</j-shoot>
-            <j-shoot data-var="close">再開する</j-shoot>
+            <j-shoot appearance="outlined" size="small" data-var="close">やめる</j-shoot>
+            <j-shoot size="small" without-ball data-var="close">保存する</j-shoot>
           </div>
         </j-var>
         <p class="log" id="var-log" aria-live="polite"></p>
       </section>
 
       <section>
-        <h2>j-promotion 送ると J1 → J2 → J3</h2>
-        <p class="note">前のページが昇格、次のページが降格です。変わると <code>j-page-change</code> が出ます。</p>
+        <h2>j-promotion ページを送る</h2>
+        <p class="note">前は緑の▲、次は赤の▼です。変わると <code>j-page-change</code> が出ます。</p>
         <j-promotion id="league" aria-label="ページ">
-          <button type="button" slot="previous">昇格</button>
+          <button type="button" slot="previous">前へ</button>
           <button type="button" aria-current="page">1</button>
           <button type="button">2</button>
           <button type="button">3</button>
-          <button type="button" slot="next">降格</button>
+          <button type="button" slot="next">次へ</button>
         </j-promotion>
         <p class="log" id="league-log" aria-live="polite"></p>
       </section>
@@ -103,7 +103,7 @@
         );
       }
       document.getElementById("league").addEventListener("j-page-change", (e) => {
-        log("league-log", `j-page-change: J${e.detail.previousPage} → J${e.detail.page}`);
+        log("league-log", `j-page-change: ${e.detail.previousPage} → ${e.detail.page}`);
       });
       // ?open と付けると、判定を開いた形で開きます(スクリーンショット用)。
       if (new URLSearchParams(location.search).has("open")) {
