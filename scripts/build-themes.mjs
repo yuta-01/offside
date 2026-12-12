@@ -30,36 +30,61 @@ export function onColor(hex) {
   return contrast(hex, "#000000") > contrast(hex, "#ffffff") ? "black" : "white";
 }
 
+// HSL の色相(0〜360)と彩度(0〜1)。
+export function hueSat(hex) {
+  const h = hex.replace(/^#/, "");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const l = (max + min) / 2;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let hue = 0;
+  if (d !== 0) {
+    if (max === r) hue = 60 * (((g - b) / d) % 6);
+    else if (max === g) hue = 60 * ((b - r) / d + 2);
+    else hue = 60 * ((r - g) / d + 4);
+  }
+  return { hue: (hue + 360) % 360, sat: s };
+}
+
+// 黄色か。HSL の色相が 40°〜70° で、彩度が 50% 以上の色を黄色とみます。
+// (オレンジの清水 31°・愛媛 33° は入らず、黄緑の湘南 88° も入りません。)
+export function isYellow(hex) {
+  const { hue, sat } = hueSat(hex);
+  return hue >= 40 && hue <= 70 && sat >= 0.5;
+}
+
+// Primary の上の文字色。白が基本で、Primary が黄色のクラブだけ黒にします。
+export function onPrimary(hex) {
+  return isYellow(hex) ? "black" : "white";
+}
+
 const lc = (hex) => hex.toLowerCase();
 
 export function themesCss() {
   const out = [BEGIN, ""];
   out.push(
     "/* どのクラブでも、2色目は一度リーグカラーに戻してから上書きします",
-    " * (入れ子にしたとき、外のクラブの2色目が残らないように)。",
-    " * --j-focus などは :root で値が決まるので、ここで書き直します。 */",
+    " * (入れ子にしたとき、外のクラブの2色目が残らないように)。 */",
     "[data-club] {",
     "  --j-secondary: var(--j-white);",
     "  --j-on-secondary: var(--j-black);",
     "  --j-shade: var(--j-gray-dark);",
-    "  --j-focus: var(--j-primary);",
-    "  --j-focus-ring: 0 0 0 3px var(--j-bg), 0 0 0 6px var(--j-focus);",
     "}",
   );
   for (const league of LEAGUES) {
     out.push("", `/* --- ${league} ${"-".repeat(66)} */`);
     for (const c of CLUBS.filter((x) => x.league === league)) {
-      const second = c.secondary ? "--j-secondary" : "--j-shade";
       out.push("", `/* ${c.name} */`, `[data-club="${c.slug}"] {`);
       out.push(`  --j-primary: ${lc(c.primary)};`);
-      out.push(`  --j-on-primary: var(--j-${onColor(c.primary)});`);
+      out.push(`  --j-on-primary: var(--j-${onPrimary(c.primary)});`);
       if (c.secondary) {
         out.push(`  --j-secondary: ${lc(c.secondary)};`);
         out.push(`  --j-on-secondary: var(--j-${onColor(c.secondary)});`);
       } else {
         out.push(`  --j-shade: ${lc(c.shade)};`);
       }
-      out.push(`  --j-gradient: linear-gradient(135deg, var(--j-primary), var(${second}));`);
       out.push("}");
     }
   }
@@ -137,7 +162,7 @@ ${clubs.map(card).join("\n")}
         align-items: flex-end;
         height: 5rem;
         padding: var(--j-space-sm);
-        background: var(--j-gradient);
+        background: var(--j-primary);
       }
       .chip {
         width: 1.75rem;

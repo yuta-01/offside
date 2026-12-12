@@ -374,7 +374,7 @@ class JPromotion extends HTMLElement {
     return Number.isNaN(n) ? this.#pages.indexOf(el) + 1 : n;
   }
 
-  /** 今いるページの番号(J1 なら 1)。ないときは 0。 */
+  /** 今いるページの番号。ないときは 0。 */
   get page() {
     const cur = this.#current;
     return cur ? this.#numberOf(cur) : 0;

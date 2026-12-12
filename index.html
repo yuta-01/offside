@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>offside — ギャグのJリーグ UI ライブラリ</title>
-    <meta name="description" content="CSS を1行読み込むだけで、Jリーグ60クラブの色と丸っこい部品が使えるギャグの UI ライブラリです。" />
+    <meta name="description" content="CSS を1行読み込むだけで、Jリーグ60クラブの色と、サッカーの物を1つずつ置いた部品が使えるギャグの UI ライブラリです。" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E" />
     <!-- ライブラリは、この2つだけです。 -->
     <link rel="stylesheet" href="./offside.css" />
@@ -19,7 +19,7 @@
         <p class="hero__kicker">ギャグのJリーグ UI ライブラリ</p>
         <h1 class="hero__title">offside</h1>
         <p class="hero__lead">
-          CSS を1行読み込むだけで、クラブの色と丸っこい部品が使えます。
+          CSS を1行読み込むだけで、クラブの色と、サッカーの物を1つずつ置いた部品が使えます。
           <code>offside.js</code> を足すと、押す・開く・送るの反応が付きます。
         </p>
         <nav class="hero__nav" aria-label="このページの中">
@@ -75,74 +75,73 @@
         <div class="parts" id="parts">
           <article class="part part--wide">
             <h3><code>&lt;j-shoot&gt;</code> ボタン</h3>
-            <p class="note">押すとボールが飛びます。</p>
+            <p class="note">押すと、ボールの印が飛びます。</p>
             <div class="row">
-              <j-shoot>シュート</j-shoot>
-              <j-shoot appearance="outlined">パス</j-shoot>
-              <j-shoot appearance="plain">バックパス</j-shoot>
-              <j-shoot size="large"><span slot="start">🥅</span>ゴールを狙う</j-shoot>
-              <j-shoot disabled>出場停止</j-shoot>
+              <j-shoot>送信する</j-shoot>
+              <j-shoot appearance="outlined">下書きに戻す</j-shoot>
+              <j-shoot appearance="plain">取り消す</j-shoot>
+              <j-shoot disabled>使えません</j-shoot>
             </div>
           </article>
 
           <article class="part">
             <h3><code>&lt;j-card&gt;</code> 警告</h3>
-            <p class="note">出たとき、審判がカードを掲げます。</p>
+            <p class="note">印は審判のカード。出るときに、少し傾いて掲げられます。</p>
             <div class="stack">
               <j-card type="yellow" role="alert">
-                <strong slot="label">警告</strong>
-                パスワードが短すぎます。8文字以上にしてください。
+                <strong slot="label">入力を確かめてください</strong>
+                パスワードは8文字以上にしてください。
               </j-card>
               <j-card type="red" role="alert">
-                <strong slot="label">退場</strong>
-                セッションが切れました。もう一度ログインしてください。
+                <strong slot="label">ログインが切れました</strong>
+                もう一度ログインしてから送ってください。
               </j-card>
             </div>
           </article>
 
           <article class="part">
             <h3><code>&lt;j-var&gt;</code> モーダル</h3>
-            <p class="note">開くと、まず VAR が確認します。Esc か外側を押すと閉じます。</p>
+            <p class="note">開くとまず判定中の帯が流れ、そのあと中身が出ます。Esc か外側を押すと閉じます。</p>
             <div class="row">
-              <j-shoot data-var="open var-goal">判定を見る</j-shoot>
+              <j-shoot data-var="open var-goal">保存する</j-shoot>
             </div>
-            <j-var id="var-goal" label="判定の結果">
-              <p>ゴールが認められました。オフサイドはありません。</p>
+            <j-var id="var-goal" label="変更を保存しますか">
+              <p>保存すると、前の内容には戻せません。</p>
               <div slot="footer">
-                <j-shoot appearance="outlined" without-ball data-var="close">取り消す</j-shoot>
-                <j-shoot data-var="close">再開する</j-shoot>
+                <j-shoot appearance="outlined" size="small" data-var="close">やめる</j-shoot>
+                <j-shoot size="small" without-ball data-var="close">保存する</j-shoot>
               </div>
             </j-var>
           </article>
 
           <article class="part">
             <h3><code>&lt;j-added-time&gt;</code> ローディング</h3>
-            <p class="note">第4審判の掲示板です。終わりそうで終わりません。</p>
-            <div class="row">
-              <j-added-time role="status">読み込み中</j-added-time>
-              <j-added-time minutes="7" role="status">まだ読み込み中</j-added-time>
+            <p class="note">第4審判の電光ボードを、小さな札にしました。終わりそうで終わりません。</p>
+            <div class="stack">
+              <j-added-time role="status">読み込んでいます</j-added-time>
+              <p><j-added-time size="small" role="status">続きを読み込んでいます</j-added-time></p>
             </div>
           </article>
 
           <article class="part">
             <h3><code>&lt;j-offside&gt;</code> エラー・404</h3>
-            <p class="note">出たとき、副審の旗が上がります。</p>
+            <p class="note">絵はピッチの白線だけ。オフサイドラインの先で旗が上がります。</p>
             <j-offside code="404">
-              <h4 slot="label">オフサイドです</h4>
-              <p>そのページは、もう少し手前にありました。</p>
-              <div slot="footer"><j-shoot>ホームに戻る</j-shoot></div>
+              <span slot="label">ページが見つかりません</span>
+              <p>アドレスが変わったか、ページが消えた可能性があります。</p>
+              <div slot="footer"><j-shoot appearance="outlined" size="small">トップに戻る</j-shoot></div>
             </j-offside>
           </article>
 
           <article class="part part--wide">
             <h3><code>&lt;j-promotion&gt;</code> ページ送り</h3>
-            <p class="note">前のページが昇格、次のページが降格です。送ると J1 → J2 → J3 と変わります。</p>
+            <p class="note">前と次の矢印だけ、順位表の上がり下がりの色です。</p>
             <j-promotion aria-label="ページ">
-              <button type="button" slot="previous">昇格</button>
+              <button type="button" slot="previous">前へ</button>
               <button type="button" aria-current="page">1</button>
               <button type="button">2</button>
               <button type="button">3</button>
-              <button type="button" slot="next">降格</button>
+              <button type="button" slot="next">次へ</button>
             </j-promotion>
           </article>
         </div>
