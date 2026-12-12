@@ -1,0 +1,17 @@
+{
+  "name": "offside",
+  "version": "0.1.0",
+  "description": "ギャグのJリーグ UI ライブラリ。CSS を1行読み込むだけで使えます。",
+  "license": "MIT",
+  "type": "module",
+  "main": "offside.css",
+  "style": "offside.css",
+  "files": [
+    "offside.css",
+    "offside.js"
+  ],
+  "scripts": {
+    "test": "node scripts/check-css.mjs"
+  },
+  "dependencies": {}
+}

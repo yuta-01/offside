@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offside — 素の要素</title>
+    <link rel="stylesheet" href="../offside.css" />
+    <!-- 下の style は見本の並べ方だけ。素の要素の見た目は offside.css だけで決まります。 -->
+    <style>
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: var(--j-space-xl) var(--j-space-md);
+      }
+      section {
+        margin-block: var(--j-space-xl);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--j-space-sm);
+        align-items: center;
+      }
+      .swatch {
+        width: 4rem;
+        height: 4rem;
+        border: var(--j-border-width) solid var(--j-border);
+        border-radius: var(--j-radius-lg);
+      }
+      label {
+        display: grid;
+        gap: var(--j-space-2xs);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>offside の素の要素</h1>
+      <p>offside.css を1行読み込むだけで、素の要素が Inter と Noto Sans JP の今どきの形になります。</p>
+
+      <section>
+        <h2>見出し</h2>
+        <h1>見出し1 オフサイドです</h1>
+        <h2>見出し2 VAR を確認中です</h2>
+        <h3>見出し3 アディショナルタイムは3分です</h3>
+      </section>
+
+      <section>
+        <h2>リンク</h2>
+        <p>
+          本文の中の <a href="#">リンク</a> です。
+          <a href="#">ハイライトを見る</a> もあります。
+        </p>
+      </section>
+
+      <section>
+        <h2>ボタン</h2>
+        <div class="row">
+          <button type="button">キックオフ</button>
+          <button type="button">PK を蹴る</button>
+          <button type="button" disabled>試合終了</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>入力</h2>
+        <div class="row">
+          <label>
+            推しのクラブ
+            <input type="text" placeholder="クラブの名前" />
+          </label>
+          <label>
+            得点
+            <input type="number" value="3" min="0" />
+          </label>
+          <label>
+            使えない欄
+            <input type="text" value="出場停止" disabled />
+          </label>
+        </div>
+        <div class="row">
+          <label class="row"><input type="checkbox" checked /> 延長あり</label>
+          <label class="row"><input type="radio" name="side" checked /> ホーム</label>
+          <label class="row"><input type="radio" name="side" /> アウェイ</label>
+        </div>
+      </section>
+
+      <section>
+        <h2>既定の色</h2>
+        <div class="row">
+          <div class="swatch" style="background: var(--j-primary)" title="--j-primary"></div>
+          <div class="swatch" style="background: var(--j-secondary)" title="--j-secondary"></div>
+          <div class="swatch" style="background: var(--j-shade)" title="--j-shade"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

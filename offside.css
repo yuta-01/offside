@@ -1,0 +1,1479 @@
+/*!
+ * offside.css — ギャグのJリーグ UI ライブラリ
+ * この1ファイルを読み込むだけで使えます(書体は Google Fonts から読みます)。
+ *
+ * 土台は今どきの素直な UI です。その上に、サッカーの物を部品ごとに1つずつ置きます。
+ *   ボタン: ボールの印 / 警告: 審判のカード / モーダル: VAR の札と判定中の帯
+ *   ローディング: 電光ボードの「+3」 / 404: ピッチの白線と旗 / ページ送り: ▲と▼
+ *
+ * 並び:
+ *   0. 書体の読み込み
+ *   1. 変数(:root)   色 → 角丸 → 書体 → 余白 → 影・線 → 動き → イージング
+ *   2. クラブのテーマ [data-club="<スラッグ>"]  J1 → J2 → J3 の60クラブ
+ *   3. 素の要素       box-sizing / body / 見出し / リンク / ボタン / 入力
+ *   4. 部品           j-shoot / j-card / j-var / j-added-time / j-offside / j-promotion
+ *
+ * 部品は CSS だけで見た目と動きが出ます。クリックなどの反応は offside.js が足します。
+ */
+
+/* ========================================================================
+ * 0. 書体の読み込み
+ *
+ * Inter(500・700・900)と Noto Sans JP(500・800・900)を Google Fonts から読みます。
+ * Inter は、下の @font-face で大きさとベースラインを Noto Sans JP にそろえます。
+ * ===================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+JP:wght@500;800;900&display=swap");
+
+/* Inter の欧文(latin)を、Noto Sans JP の110%の大きさにします。
+ * ベースラインは -4%(4% 下げる)。Inter の元の値は ascent 96.9%・descent 24.2% です。
+ * ファイルは上の Google Fonts と同じもので、一度しか読みません。
+ * 後に書いた @font-face が先に使われるので、欧文はこちらの大きさになります。 */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url("https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+  size-adjust: 110%;
+  ascent-override: 100.5%;
+  descent-override: 20.6%;
+  line-gap-override: 0%;
+}
+
+/* ========================================================================
+ * 1. 変数
+ * ===================================================================== */
+
+:root {
+  /* --- 色 ---------------------------------------------------------------
+   * 既定はJリーグのリーグカラー。クラブのテーマ(2.)は --j-primary と
+   * --j-on-primary、--j-secondary か --j-shade を上書きします。
+   * 部品は単色です(グラデーションは使いません)。 */
+  --j-black: #000000;
+  --j-white: #ffffff;
+  --j-gray-dark: #656565;
+
+  --j-primary: var(--j-black);
+  --j-on-primary: var(--j-white);
+  --j-secondary: var(--j-white);
+  --j-on-secondary: var(--j-black);
+  --j-shade: var(--j-gray-dark);
+
+  --j-bg: var(--j-white);
+  --j-surface: #f5f6f7;
+  --j-fill: #eef0f2;
+  --j-text: #15181b;
+  --j-text-muted: #4a5056;
+  --j-text-subtle: #6a7076;
+  --j-text-disabled: #9aa0a6;
+  --j-border: #e3e6e9;
+  --j-border-strong: #d5d9dd;
+  --j-focus: var(--j-text);
+
+  /* 審判の色。クラブのテーマでは変えません(イエローはどこでもイエロー)。 */
+  --j-card-yellow: #ffd400;
+  --j-card-red: #e60012;
+  /* 芝の緑。順位表の「上がり」にも使います。 */
+  --j-grass: #2e8b4a;
+  /* 電光ボード。盤と数字。 */
+  --j-board: #15181b;
+  --j-board-digit: #5cff8a;
+
+  /* --- 角丸 ------------------------------------------------------------- */
+  --j-radius-sm: 0.375rem;
+  --j-radius-md: 0.875rem;
+  --j-radius-lg: 1.125rem;
+  --j-radius-xl: 1.25rem;
+  --j-radius-pill: 999px;
+
+  /* --- 書体 -------------------------------------------------------------
+   * 欧文は Inter、和文は Noto Sans JP。 */
+  --j-font: Inter, "Noto Sans JP", sans-serif;
+  --j-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --j-font-size-sm: 0.875rem;
+  --j-font-size-md: 1rem;
+  --j-font-size-ui: 0.9375rem;
+  --j-font-size-lg: 1.0625rem;
+  --j-font-size-xl: 1.25rem;
+  --j-font-size-2xl: 2.5rem;
+
+  --j-font-weight-normal: 500;
+  --j-font-weight-bold: 700;
+  --j-font-weight-black: 800;
+  --j-line-height: 1.7;
+  --j-line-height-tight: 1.35;
+
+  /* --- 余白 ------------------------------------------------------------- */
+  --j-space-2xs: 0.25rem;
+  --j-space-xs: 0.5rem;
+  --j-space-sm: 0.75rem;
+  --j-space-md: 1rem;
+  --j-space-lg: 1.5rem;
+  --j-space-xl: 2rem;
+  --j-space-2xl: 3rem;
+
+  /* --- 影・線 ----------------------------------------------------------- */
+  --j-border-width: 1px;
+  --j-shadow-sm: 0 2px 8px rgb(21 24 27 / 0.12);
+  --j-shadow-md: 0 12px 32px rgb(21 24 27 / 0.14);
+
+  /* --- 動き ------------------------------------------------------------- */
+  --j-duration: 160ms;
+
+  /* --- イージング ---------------------------------------------------------
+   * 名前はサッカー用語。transition / animation の速さの変化に使えます。
+   * 例: transition: transform var(--j-duration) var(--j-ease-counter); */
+
+  /* カウンター: 奪った瞬間に一気に出て、ゴール前でふわっと止まる。 */
+  --j-ease-counter: cubic-bezier(0.16, 1, 0.3, 1);
+  /* バスを停める: ゴール前に居座ってなかなか動かず、最後に慌てて動く。 */
+  --j-ease-bus: cubic-bezier(0.95, 0.05, 0.8, 0.04);
+  /* ダイブ: 一度ためてから大げさに倒れ込み、勢いあまって転がる。 */
+  --j-ease-dive: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+  /* パス: 素直に出して素直に止める。いちばん普通の動き。 */
+  --j-ease-pass: cubic-bezier(0.45, 0, 0.55, 1);
+  /* ヘディング: 当てて少し行き過ぎ、すっと戻る。 */
+  --j-ease-header: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* ドリブル: 細かいタッチで刻んで進む。 */
+  --j-ease-dribble: steps(6, end);
+  /* VAR: 同じ速さで淡々とリプレイする。 */
+  --j-ease-var: linear;
+}
+
+/* ========================================================================
+ * 2. クラブのテーマ
+ *
+ * <div data-club="kashima"> のように付けると、その中の色がクラブの色になります。
+ * スラッグは jleague.jp のクラブの URL(https://www.jleague.jp/club/<スラッグ>/)と同じ。
+ * 色は J.League Brand Guide の Club Color Gradients(2026/27 Season)の値です。
+ * 2色目は公式の分け方どおり、--j-secondary か --j-shade のどちらか一方だけを持ちます。
+ * --j-on-primary は白です。Primary が黄色のクラブだけ黒にします。
+ * --j-on-secondary は、黒と白のうちコントラスト比の高いほうです。
+ * 中身は scripts/clubs.mjs から scripts/build-themes.mjs で書き出します。
+ * ===================================================================== */
+
+/* @club-themes:begin — scripts/build-themes.mjs が書きます。手で直さない。 */
+
+/* どのクラブでも、2色目は一度リーグカラーに戻してから上書きします
+ * (入れ子にしたとき、外のクラブの2色目が残らないように)。 */
+[data-club] {
+  --j-secondary: var(--j-white);
+  --j-on-secondary: var(--j-black);
+  --j-shade: var(--j-gray-dark);
+}
+
+/* --- J1 ------------------------------------------------------------------ */
+
+/* 鹿島アントラーズ */
+[data-club="kashima"] {
+  --j-primary: #b8193f;
+  --j-on-primary: var(--j-white);
+  --j-shade: #830017;
+}
+
+/* 水戸ホーリーホック */
+[data-club="mito"] {
+  --j-primary: #1d2088;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #005ca2;
+  --j-on-secondary: var(--j-white);
+}
+
+/* 浦和レッズ */
+[data-club="urawa"] {
+  --j-primary: #ed1a3b;
+  --j-on-primary: var(--j-white);
+  --j-shade: #b60006;
+}
+
+/* ジェフユナイテッド千葉 */
+[data-club="chiba"] {
+  --j-primary: #ffdd00;
+  --j-on-primary: var(--j-black);
+  --j-shade: #ceac00;
+}
+
+/* 柏レイソル */
+[data-club="kashiwa"] {
+  --j-primary: #fff200;
+  --j-on-primary: var(--j-black);
+  --j-shade: #cec000;
+}
+
+/* FC東京 */
+[data-club="ftokyo"] {
+  --j-primary: #000a6e;
+  --j-on-primary: var(--j-white);
+  --j-shade: #0a0040;
+}
+
+/* 東京ヴェルディ */
+[data-club="tokyov"] {
+  --j-primary: #046a38;
+  --j-on-primary: var(--j-white);
+  --j-shade: #003f10;
+}
+
+/* FC町田ゼルビア */
+[data-club="machida"] {
+  --j-primary: #0061af;
+  --j-on-primary: var(--j-white);
+  --j-shade: #00347f;
+}
+
+/* 川崎フロンターレ */
+[data-club="kawasakif"] {
+  --j-primary: #25b9fe;
+  --j-on-primary: var(--j-white);
+  --j-shade: #0089cb;
+}
+
+/* 横浜F・マリノス */
+[data-club="yokohamafm"] {
+  --j-primary: #034ea2;
+  --j-on-primary: var(--j-white);
+  --j-shade: #002072;
+}
+
+/* 清水エスパルス */
+[data-club="shimizu"] {
+  --j-primary: #ff8709;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #004067;
+  --j-on-secondary: var(--j-white);
+}
+
+/* 名古屋グランパス */
+[data-club="nagoya"] {
+  --j-primary: #d80c18;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #f8b500;
+  --j-on-secondary: var(--j-black);
+}
+
+/* 京都サンガF.C. */
+[data-club="kyoto"] {
+  --j-primary: #72246c;
+  --j-on-primary: var(--j-white);
+  --j-shade: #450041;
+}
+
+/* ガンバ大阪 */
+[data-club="gosaka"] {
+  --j-primary: #003287;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #000000;
+  --j-on-secondary: var(--j-white);
+}
+
+/* セレッソ大阪 */
+[data-club="cosaka"] {
+  --j-primary: #d0005c;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #1e2380;
+  --j-on-secondary: var(--j-white);
+}
+
+/* ヴィッセル神戸 */
+[data-club="kobe"] {
+  --j-primary: #a9002e;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #000000;
+  --j-on-secondary: var(--j-white);
+}
+
+/* ファジアーノ岡山 */
+[data-club="okayama"] {
+  --j-primary: #b10342;
+  --j-on-primary: var(--j-white);
+  --j-shade: #7c001b;
+}
+
+/* サンフレッチェ広島 */
+[data-club="hiroshima"] {
+  --j-primary: #583f99;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #ffffff;
+  --j-on-secondary: var(--j-black);
+}
+
+/* アビスパ福岡 */
+[data-club="fukuoka"] {
+  --j-primary: #002159;
+  --j-on-primary: var(--j-white);
+  --j-shade: #00002e;
+}
+
+/* V・ファーレン長崎 */
+[data-club="nagasaki"] {
+  --j-primary: #17479e;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #ea6000;
+  --j-on-secondary: var(--j-black);
+}
+
+/* --- J2 ------------------------------------------------------------------ */
+
+/* 北海道コンサドーレ札幌 */
+[data-club="sapporo"] {
+  --j-primary: #d71920;
+  --j-on-primary: var(--j-white);
+  --j-shade: #a10000;
+}
+
+/* ヴァンラーレ八戸 */
+[data-club="hachinohe"] {
+  --j-primary: #0db14b;
+  --j-on-primary: var(--j-white);
+  --j-shade: #008218;
+}
+
+/* ベガルタ仙台 */
+[data-club="sendai"] {
+  --j-primary: #ffc20e;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #364394;
+  --j-on-secondary: var(--j-white);
+}
+
+/* ブラウブリッツ秋田 */
+[data-club="akita"] {
+  --j-primary: #0066b3;
+  --j-on-primary: var(--j-white);
+  --j-shade: #003983;
+}
+
+/* モンテディオ山形 */
+[data-club="yamagata"] {
+  --j-primary: #1a1a7c;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #756bc2;
+  --j-on-secondary: var(--j-black);
+}
+
+/* いわきFC */
+[data-club="iwaki"] {
+  --j-primary: #c11830;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #1c2652;
+  --j-on-secondary: var(--j-white);
+}
+
+/* 栃木シティ */
+[data-club="tochigic"] {
+  --j-primary: #001231;
+  --j-on-primary: var(--j-white);
+  --j-shade: #01000b;
+}
+
+/* RB大宮アルディージャ */
+[data-club="omiya"] {
+  --j-primary: #001d46;
+  --j-on-primary: var(--j-white);
+  --j-shade: #00001d;
+}
+
+/* 横浜FC */
+[data-club="yokohamafc"] {
+  --j-primary: #00aeef;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #023f88;
+  --j-on-secondary: var(--j-white);
+}
+
+/* 湘南ベルマーレ */
+[data-club="shonan"] {
+  --j-primary: #82c039;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #005ca7;
+  --j-on-secondary: var(--j-white);
+}
+
+/* ヴァンフォーレ甲府 */
+[data-club="kofu"] {
+  --j-primary: #0066b3;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #a6093d;
+  --j-on-secondary: var(--j-white);
+}
+
+/* アルビレックス新潟 */
+[data-club="niigata"] {
+  --j-primary: #ff4800;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #001ec8;
+  --j-on-secondary: var(--j-white);
+}
+
+/* カターレ富山 */
+[data-club="toyama"] {
+  --j-primary: #17479e;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #a50034;
+  --j-on-secondary: var(--j-white);
+}
+
+/* ジュビロ磐田 */
+[data-club="iwata"] {
+  --j-primary: #659ad2;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #ffffff;
+  --j-on-secondary: var(--j-black);
+}
+
+/* 藤枝MYFC */
+[data-club="fujieda"] {
+  --j-primary: #8a4083;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #b0b3d6;
+  --j-on-secondary: var(--j-black);
+}
+
+/* 徳島ヴォルティス */
+[data-club="tokushima"] {
+  --j-primary: #13294b;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #007749;
+  --j-on-secondary: var(--j-white);
+}
+
+/* FC今治 */
+[data-club="imabari"] {
+  --j-primary: #003273;
+  --j-on-primary: var(--j-white);
+  --j-shade: #000446;
+}
+
+/* サガン鳥栖 */
+[data-club="tosu"] {
+  --j-primary: #00acd4;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #ef5da2;
+  --j-on-secondary: var(--j-black);
+}
+
+/* 大分トリニータ */
+[data-club="oita"] {
+  --j-primary: #140a8c;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #ffd700;
+  --j-on-secondary: var(--j-black);
+}
+
+/* テゲバジャーロ宮崎 */
+[data-club="miyazaki"] {
+  --j-primary: #e31c79;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #ffffff;
+  --j-on-secondary: var(--j-black);
+}
+
+/* --- J3 ------------------------------------------------------------------ */
+
+/* 福島ユナイテッドFC */
+[data-club="fukushima"] {
+  --j-primary: #e60012;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #000000;
+  --j-on-secondary: var(--j-white);
+}
+
+/* 栃木SC */
+[data-club="tochigi"] {
+  --j-primary: #fff200;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #0066b3;
+  --j-on-secondary: var(--j-white);
+}
+
+/* ザスパ群馬 */
+[data-club="gunma"] {
+  --j-primary: #002c5b;
+  --j-on-primary: var(--j-white);
+  --j-shade: #000431;
+}
+
+/* SC相模原 */
+[data-club="sagamihara"] {
+  --j-primary: #005151;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #000000;
+  --j-on-secondary: var(--j-white);
+}
+
+/* 松本山雅FC */
+[data-club="matsumoto"] {
+  --j-primary: #00823e;
+  --j-on-primary: var(--j-white);
+  --j-shade: #005612;
+}
+
+/* AC長野パルセイロ */
+[data-club="nagano"] {
+  --j-primary: #f26522;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #343465;
+  --j-on-secondary: var(--j-white);
+}
+
+/* ツエーゲン金沢 */
+[data-club="kanazawa"] {
+  --j-primary: #cf001c;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #0e0000;
+  --j-on-secondary: var(--j-white);
+}
+
+/* FC岐阜 */
+[data-club="gifu"] {
+  --j-primary: #006a44;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #fbdb65;
+  --j-on-secondary: var(--j-black);
+}
+
+/* レイラック滋賀FC */
+[data-club="shiga"] {
+  --j-primary: #5db8e9;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #915da3;
+  --j-on-secondary: var(--j-white);
+}
+
+/* FC大阪 */
+[data-club="fosaka"] {
+  --j-primary: #71c9f1;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #231f20;
+  --j-on-secondary: var(--j-white);
+}
+
+/* 奈良クラブ */
+[data-club="nara"] {
+  --j-primary: #011d64;
+  --j-on-primary: var(--j-white);
+  --j-shade: #030038;
+}
+
+/* ガイナーレ鳥取 */
+[data-club="tottori"] {
+  --j-primary: #70bf4f;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #1d3a5b;
+  --j-on-secondary: var(--j-white);
+}
+
+/* レノファ山口FC */
+[data-club="yamaguchi"] {
+  --j-primary: #f26322;
+  --j-on-primary: var(--j-white);
+  --j-shade: #bd2f00;
+}
+
+/* カマタマーレ讃岐 */
+[data-club="sanuki"] {
+  --j-primary: #5da9dd;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #00aabe;
+  --j-on-secondary: var(--j-black);
+}
+
+/* 愛媛FC */
+[data-club="ehime"] {
+  --j-primary: #f7941d;
+  --j-on-primary: var(--j-white);
+  --j-shade: #c46500;
+}
+
+/* 高知ユナイテッドSC */
+[data-club="kochi"] {
+  --j-primary: #b8292f;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #005533;
+  --j-on-secondary: var(--j-white);
+}
+
+/* ギラヴァンツ北九州 */
+[data-club="kitakyushu"] {
+  --j-primary: #fff200;
+  --j-on-primary: var(--j-black);
+  --j-secondary: #24135f;
+  --j-on-secondary: var(--j-white);
+}
+
+/* ロアッソ熊本 */
+[data-club="kumamoto"] {
+  --j-primary: #ae271f;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #babcbe;
+  --j-on-secondary: var(--j-black);
+}
+
+/* 鹿児島ユナイテッドFC */
+[data-club="kagoshima"] {
+  --j-primary: #1b315e;
+  --j-on-primary: var(--j-white);
+  --j-shade: #000a34;
+}
+
+/* FC琉球 */
+[data-club="ryukyu"] {
+  --j-primary: #c61d23;
+  --j-on-primary: var(--j-white);
+  --j-secondary: #d1be6b;
+  --j-on-secondary: var(--j-black);
+}
+
+/* @club-themes:end */
+
+/* ========================================================================
+ * 3. 素の要素
+ * ===================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--j-bg);
+  color: var(--j-text);
+  font-family: var(--j-font);
+  font-size: var(--j-font-size-md);
+  font-weight: var(--j-font-weight-normal);
+  line-height: var(--j-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- 日本語の組み方 ------------------------------------------------------- */
+:lang(ja) {
+  line-break: strict;
+  font-feature-settings: "palt" 1;
+}
+
+@supports (text-autospace: normal) {
+  :lang(ja) {
+    text-autospace: normal;
+  }
+}
+
+/* --- 見出し ------------------------------------------------------------- */
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--j-space-sm);
+  font-family: var(--j-font);
+  font-weight: var(--j-font-weight-black);
+  line-height: var(--j-line-height-tight);
+  letter-spacing: -0.01em;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--j-font-size-2xl);
+}
+
+h2 {
+  font-size: var(--j-font-size-xl);
+}
+
+h3 {
+  font-size: var(--j-font-size-lg);
+}
+
+/* --- リンク ------------------------------------------------------------- */
+a {
+  color: var(--j-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--j-duration);
+}
+
+a:hover {
+  color: var(--j-black);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--j-focus);
+  outline-offset: 2px;
+}
+
+/* --- ボタン(端が丸い形) ----------------------------------------------- */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--j-space-xs);
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: var(--j-border-width) solid transparent;
+  border-radius: var(--j-radius-pill);
+  background: var(--j-primary);
+  color: var(--j-on-primary);
+  font: inherit;
+  font-size: var(--j-font-size-ui);
+  font-weight: var(--j-font-weight-bold);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    transform var(--j-duration),
+    box-shadow var(--j-duration);
+}
+
+button:hover {
+  box-shadow: var(--j-shadow-sm);
+  transform: translateY(-1px);
+}
+
+button:active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--j-focus);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  background: var(--j-fill);
+  color: var(--j-text-disabled);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* --- 入力 --------------------------------------------------------------- */
+input {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: var(--j-border-width) solid var(--j-border-strong);
+  border-radius: var(--j-radius-md);
+  background: var(--j-bg);
+  color: var(--j-text);
+  font: inherit;
+  transition: border-color var(--j-duration);
+}
+
+input::placeholder {
+  color: var(--j-text-disabled);
+}
+
+input:hover {
+  border-color: var(--j-text-disabled);
+}
+
+input:focus-visible {
+  border-color: var(--j-text);
+  outline: 2px solid var(--j-focus);
+  outline-offset: 2px;
+}
+
+input:disabled {
+  background: var(--j-fill);
+  color: var(--j-text-disabled);
+  cursor: not-allowed;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--j-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a,
+  button,
+  input {
+    transition: none;
+  }
+}
+
+/* ========================================================================
+ * 4. 部品
+ *
+ * j- で始まるタグです。offside.css だけで、見た目と CSS の動きが出ます。
+ * 属性とスロットの名前は Web Awesome の付け方に合わせています
+ * (variant / appearance / size / without-* / slot="start|end|label|footer")。
+ * 今はシャドウ DOM がないので、スロットは子要素の slot 属性で見分けます。
+ * 押せるものの高さは、どれも 44px(2.75rem)以上です。
+ * 動きは、prefers-reduced-motion のとき、この節の最後でまとめて止めます。
+ * ===================================================================== */
+
+/* --- j-shoot: ボタン ------------------------------------------------------
+ * <j-shoot>送信する</j-shoot>
+ * 文字の前にボールの印が付きます。押すとボールが飛ぶ動きは offside.js が足します。
+ * ホバーでは、ボールを細かく刻みます(ドリブル)。
+ * ボールが付くのは塗りのボタンだけです(outlined・plain・使えないときは付きません)。 */
+j-shoot {
+  --j-shoot-pad: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0 var(--j-shoot-pad) 0 calc(var(--j-shoot-pad) - 0.375rem);
+  border: var(--j-border-width) solid transparent;
+  border-radius: var(--j-radius-pill);
+  background: var(--j-primary);
+  color: var(--j-on-primary);
+  font-family: var(--j-font);
+  font-size: var(--j-font-size-ui);
+  font-weight: var(--j-font-weight-bold);
+  line-height: 1.2;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--j-duration) var(--j-ease-header),
+    box-shadow var(--j-duration) var(--j-ease-pass);
+}
+
+/* ボールの印。円と真ん中の五角形を、文字の色で描きます。 */
+j-shoot::after {
+  content: "";
+  order: -1;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.6l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.6l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+j-shoot > [slot="start"] {
+  order: -2;
+}
+
+j-shoot > [slot="end"] {
+  order: 2;
+}
+
+j-shoot:hover {
+  box-shadow: var(--j-shadow-sm);
+  transform: translateY(-1px);
+}
+
+j-shoot:hover::after {
+  animation: j-shoot-dribble 0.6s var(--j-ease-dribble) infinite alternate;
+}
+
+j-shoot:active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+j-shoot:focus-visible {
+  outline: 2px solid var(--j-focus);
+  outline-offset: 2px;
+}
+
+j-shoot[appearance="outlined"] {
+  border-color: var(--j-border-strong);
+  background: var(--j-bg);
+  color: var(--j-text);
+}
+
+j-shoot[appearance="plain"] {
+  --j-shoot-pad: 0.875rem;
+  background: transparent;
+  color: var(--j-text);
+}
+
+j-shoot[appearance="plain"]:hover {
+  background: var(--j-fill);
+  box-shadow: none;
+}
+
+j-shoot[size="small"] {
+  --j-shoot-pad: 1.125rem;
+  font-size: var(--j-font-size-sm);
+}
+
+j-shoot[size="large"] {
+  --j-shoot-pad: 1.75rem;
+  min-height: 3.5rem;
+  font-size: var(--j-font-size-lg);
+}
+
+j-shoot:is([appearance="outlined"], [appearance="plain"], [without-ball], [disabled]) {
+  padding-inline-start: var(--j-shoot-pad);
+}
+
+j-shoot:is([appearance="outlined"], [appearance="plain"], [without-ball], [disabled])::after {
+  display: none;
+}
+
+j-shoot[disabled] {
+  border-color: transparent;
+  background: var(--j-fill);
+  color: var(--j-text-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
+
+@keyframes j-shoot-dribble {
+  from {
+    transform: translateX(0) rotate(0);
+  }
+  to {
+    transform: translateX(0.35em) rotate(180deg);
+  }
+}
+
+/* --- j-card: 警告 -------------------------------------------------------
+ * <j-card type="yellow"><strong slot="label">入力を確かめてください</strong>…</j-card>
+ * 印は審判のカード。出たとき、下から掲げられ、少し傾いて止まります。
+ * カードの色は審判の色(--j-card-yellow / --j-card-red)のままです。 */
+j-card {
+  --j-card-tilt: -10deg;
+  position: relative;
+  display: block;
+  padding: 0.875rem 1rem 0.875rem 2.75rem;
+  border: var(--j-border-width) solid var(--j-border);
+  border-radius: var(--j-radius-md);
+  background: var(--j-bg);
+  color: var(--j-text-muted);
+  font-family: var(--j-font);
+  font-size: var(--j-font-size-ui);
+  line-height: 1.6;
+}
+
+j-card[type="red"] {
+  --j-card-tilt: 8deg;
+}
+
+/* カード。縦長の札が、下から出てきて少し行き過ぎ、傾いて止まる。 */
+j-card::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  width: 0.875rem;
+  height: 1.25rem;
+  border-radius: 3px;
+  background: var(--j-card-yellow);
+  transform: rotate(var(--j-card-tilt));
+  transform-origin: 50% 100%;
+  animation: j-card-show 0.7s var(--j-ease-header) both;
+}
+
+j-card[type="red"]::before {
+  background: var(--j-card-red);
+}
+
+j-card > * {
+  margin: 0;
+}
+
+j-card > [slot="label"] {
+  display: block;
+  margin-bottom: 0.125rem;
+  color: var(--j-text);
+  font-weight: var(--j-font-weight-bold);
+}
+
+@keyframes j-card-show {
+  0% {
+    opacity: 0;
+    transform: translateY(120%) rotate(-30deg) scale(0.6);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--j-card-tilt)) scale(1);
+  }
+}
+
+/* --- j-var: モーダル ------------------------------------------------------
+ * <j-var open label="変更を保存しますか"><p>…</p><div slot="footer">…</div></j-var>
+ * open があると出ます。上に「VAR」の札と、判定中の細い帯があります。
+ * 開くと、まず帯がクラブの色で流れて埋まり(判定中)、そのあとに中身が出ます。
+ * 開け閉めは offside.js が足します。背景の暗い幕は box-shadow で描きます。
+ * 上の帯と区切りの線は、背景の3枚で描きます(上から 帯・帯の地・区切り)。 */
+j-var {
+  display: none;
+}
+
+j-var[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--j-space-xs);
+  width: min(25rem, calc(100% - 2 * var(--j-space-md)));
+  height: fit-content;
+  max-height: calc(100% - 2 * var(--j-space-md));
+  margin: auto;
+  padding: calc(2.875rem + 1.25rem) 1.125rem 1.125rem;
+  overflow: auto;
+  border-radius: var(--j-radius-lg);
+  background-color: var(--j-bg);
+  background-image:
+    linear-gradient(var(--j-primary), var(--j-primary)),
+    linear-gradient(var(--j-fill), var(--j-fill)),
+    linear-gradient(var(--j-fill), var(--j-fill));
+  background-position:
+    right 1.125rem top 1.3125rem,
+    right 1.125rem top 1.3125rem,
+    0 2.875rem;
+  background-size:
+    4rem 0.25rem,
+    4rem 0.25rem,
+    100% 1px;
+  background-repeat: no-repeat;
+  color: var(--j-text-muted);
+  font-family: var(--j-font);
+  font-size: var(--j-font-size-sm);
+  line-height: var(--j-line-height);
+  box-shadow:
+    var(--j-shadow-md),
+    0 0 0 100vmax rgb(21 24 27 / 0.5);
+  animation: j-var-check 2.4s var(--j-ease-var) both;
+}
+
+/* 「VAR」の札。 */
+j-var[open]::before {
+  content: "VAR";
+  position: absolute;
+  top: 0.75rem;
+  left: 1.125rem;
+  padding: 0.125rem 0.4375rem;
+  border-radius: var(--j-radius-sm);
+  background: var(--j-board);
+  color: var(--j-white);
+  font-size: 0.75rem;
+  font-weight: var(--j-font-weight-black);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+/* label 属性は見出しとして、いちばん上に出します。 */
+j-var[open][label]::after {
+  content: attr(label);
+  order: -1;
+  color: var(--j-text);
+  font-size: var(--j-font-size-lg);
+  font-weight: var(--j-font-weight-black);
+  line-height: var(--j-line-height-tight);
+  animation: j-var-reveal 0.4s var(--j-ease-counter) 2.4s both;
+}
+
+j-var[open] > * {
+  margin: 0;
+  animation: j-var-reveal 0.4s var(--j-ease-counter) 2.4s both;
+}
+
+j-var > [slot="label"] {
+  order: -1;
+  color: var(--j-text);
+  font-size: var(--j-font-size-lg);
+  font-weight: var(--j-font-weight-black);
+  line-height: var(--j-line-height-tight);
+}
+
+j-var > [slot="footer"] {
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--j-space-xs);
+  margin-top: var(--j-space-sm);
+}
+
+/* 判定中の帯。左から同じ速さで埋まります(左の端は動かさず、幅だけ伸ばす)。 */
+@keyframes j-var-check {
+  from {
+    background-position:
+      right 5.125rem top 1.3125rem,
+      right 1.125rem top 1.3125rem,
+      0 2.875rem;
+    background-size:
+      0 0.25rem,
+      4rem 0.25rem,
+      100% 1px;
+  }
+  to {
+    background-position:
+      right 1.125rem top 1.3125rem,
+      right 1.125rem top 1.3125rem,
+      0 2.875rem;
+    background-size:
+      4rem 0.25rem,
+      4rem 0.25rem,
+      100% 1px;
+  }
+}
+
+@keyframes j-var-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- j-added-time: ローディング --------------------------------------------
+ * <j-added-time minutes="3" role="status">読み込んでいます</j-added-time>
+ * 第4審判の電光ボードを、小さな札にしました(緑の数字に細い格子)。
+ * 下の棒は 9割まで一気に進み、そこから終わりそうで終わらない(99% の手前を行ったり来たり)。
+ * size="small" は、ボタンの中や行の中に置く小さい形です(棒と枠はありません)。 */
+j-added-time {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--j-space-xs) var(--j-space-md);
+  padding: var(--j-space-md);
+  border: var(--j-border-width) solid var(--j-border);
+  border-radius: var(--j-radius-md);
+  color: var(--j-text);
+  font-family: var(--j-font);
+  font-size: var(--j-font-size-sm);
+  font-weight: var(--j-font-weight-bold);
+  line-height: 1.5;
+}
+
+/* 電光ボード。いちばん下の1枚が盤です。その上の緑と格子は、数字の形で切り抜きます。 */
+j-added-time::before {
+  content: "+" attr(minutes);
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  display: grid;
+  place-content: center;
+  width: 3.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  background-image:
+    linear-gradient(rgb(21 24 27 / 0.6) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(21 24 27 / 0.6) 1px, transparent 1px),
+    linear-gradient(var(--j-board-digit), var(--j-board-digit)),
+    linear-gradient(var(--j-board), var(--j-board));
+  background-size: 3px 3px, 3px 3px, auto, auto;
+  -webkit-background-clip: text, text, text, padding-box;
+  background-clip: text, text, text, padding-box;
+  color: var(--j-board-digit);
+  -webkit-text-fill-color: transparent;
+  font-size: 1.625rem;
+  font-weight: var(--j-font-weight-black);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  animation:
+    j-added-time-raise 0.6s var(--j-ease-header) both,
+    j-added-time-blink 1.2s var(--j-ease-dribble) 0.6s infinite;
+}
+
+j-added-time:not([minutes])::before {
+  content: "+3";
+}
+
+/* 進みの棒。 */
+j-added-time::after {
+  content: "";
+  grid-row: 2;
+  grid-column: 2;
+  height: 0.375rem;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--j-primary), var(--j-primary)) left / 90% 100% no-repeat,
+    var(--j-fill);
+  animation:
+    j-added-time-fill 1.2s var(--j-ease-counter) both,
+    j-added-time-linger 1.6s var(--j-ease-bus) 1.2s infinite alternate;
+}
+
+j-added-time[size="small"] {
+  display: inline-flex;
+  gap: 0.625rem;
+  padding: 0;
+  border: 0;
+  color: var(--j-text-muted);
+  font-weight: var(--j-font-weight-normal);
+  vertical-align: middle;
+}
+
+j-added-time[size="small"]::before {
+  width: 2.125rem;
+  height: 1.5rem;
+  border-radius: var(--j-radius-sm);
+  background-image:
+    linear-gradient(rgb(21 24 27 / 0.5) 1px, transparent 1px),
+    linear-gradient(var(--j-board-digit), var(--j-board-digit)),
+    linear-gradient(var(--j-board), var(--j-board));
+  background-size: 2px 2px, auto, auto;
+  -webkit-background-clip: text, text, padding-box;
+  background-clip: text, text, padding-box;
+  font-size: var(--j-font-size-ui);
+}
+
+j-added-time[size="small"]::after {
+  display: none;
+}
+
+@keyframes j-added-time-raise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 電光ボードが、ときどき一瞬暗くなる。 */
+@keyframes j-added-time-blink {
+  0%,
+  70% {
+    -webkit-text-fill-color: transparent;
+  }
+  85% {
+    -webkit-text-fill-color: rgb(21 24 27 / 0.45);
+  }
+}
+
+@keyframes j-added-time-fill {
+  from {
+    background-size: 0% 100%, auto;
+  }
+  to {
+    background-size: 90% 100%, auto;
+  }
+}
+
+/* 9割で居座り、最後に慌てて 99% まで行くが、また戻される。 */
+@keyframes j-added-time-linger {
+  from {
+    background-size: 90% 100%, auto;
+  }
+  to {
+    background-size: 99% 100%, auto;
+  }
+}
+
+/* --- j-offside: エラー・404 ------------------------------------------------
+ * <j-offside code="404"><span slot="label">ページが見つかりません</span><p>…</p>
+ *   <div slot="footer">…</div></j-offside>
+ * 絵はピッチの白線だけ。オフサイドラインの先で、副審の旗が上がります。
+ * code がないときは「OFFSIDE」と出ます。
+ * ピッチ(240×120)とオフサイドラインは背景で、旗は ::before で描きます。
+ * ラインはピッチの左から 72% のところです。 */
+j-offside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  padding: calc(0.75rem + 10rem + 0.875rem) var(--j-space-md) var(--j-space-xs);
+  background-image:
+    repeating-linear-gradient(var(--j-primary) 0 6px, transparent 6px 10px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 120' fill='none' stroke='%23CDD2D6' stroke-width='1.5'%3E%3Crect x='.75' y='.75' width='238.5' height='118.5' rx='6'/%3E%3Cpath d='M120 0v120M239.25 30.75H206.75v58.5H239.25'/%3E%3Ccircle cx='120' cy='60' r='21.25'/%3E%3C/svg%3E");
+  background-position:
+    calc(50% + 53.8px) calc(0.75rem + 20px),
+    50% calc(0.75rem + 30px);
+  background-size:
+    2px 140px,
+    240px 120px;
+  background-repeat: no-repeat;
+  color: var(--j-text-muted);
+  font-family: var(--j-font);
+  font-size: var(--j-font-size-sm);
+  line-height: var(--j-line-height);
+  text-align: center;
+}
+
+/* 旗。竿の下を軸に回して上げ、そのまま小さく振ります。 */
+j-offside::before {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  left: calc(50% + 50.8px);
+  width: 26px;
+  height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 34'%3E%3Crect x='1' y='1' width='2.4' height='32' rx='1.2' fill='%2315181B'/%3E%3Cpath d='M3.4 2h20v13h-20z' fill='%23FFD400'/%3E%3Cpath d='M3.4 2h20L3.4 15z' fill='%23E60012'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform-origin: 2.2px 33px;
+  animation:
+    j-offside-raise 0.9s var(--j-ease-header) both,
+    j-offside-wave 0.5s var(--j-ease-pass) 0.9s 6 alternate;
+}
+
+j-offside::after {
+  content: attr(code);
+  order: -2;
+  color: var(--j-text);
+  font-size: var(--j-font-size-2xl);
+  font-weight: var(--j-font-weight-black);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+j-offside:not([code])::after {
+  content: "OFFSIDE";
+}
+
+j-offside > * {
+  margin: 0;
+}
+
+j-offside > [slot="label"] {
+  order: -1;
+  color: var(--j-text);
+  font-size: var(--j-font-size-ui);
+  font-weight: var(--j-font-weight-bold);
+}
+
+j-offside > [slot="footer"] {
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--j-space-xs);
+}
+
+@keyframes j-offside-raise {
+  from {
+    transform: rotate(-150deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+
+@keyframes j-offside-wave {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(-8deg);
+  }
+}
+
+/* --- j-promotion: ページ送り ------------------------------------------------
+ * <j-promotion role="navigation" aria-label="ページ">
+ *   <a slot="previous" href="?p=1">前へ</a>
+ *   <a href="?p=1">1</a><a href="?p=2" aria-current="page">2</a>
+ *   <a slot="next" href="?p=3">次へ</a>
+ * </j-promotion>
+ * 前と次の矢印だけ、順位表の上がり下がりの色です(前は緑の▲、次は赤の▼)。
+ * 送りの操作は offside.js が足します。 */
+j-promotion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--j-space-2xs);
+  font-family: var(--j-font);
+}
+
+j-promotion > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--j-radius-pill);
+  background: transparent;
+  color: var(--j-text);
+  font-size: var(--j-font-size-ui);
+  font-weight: var(--j-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    transform var(--j-duration) var(--j-ease-header),
+    background-color var(--j-duration) var(--j-ease-pass);
+}
+
+j-promotion > a:hover,
+j-promotion > button:hover {
+  background: var(--j-fill);
+  color: var(--j-text);
+  box-shadow: none;
+  transform: translateY(-3px);
+}
+
+j-promotion > [aria-current="page"],
+j-promotion > [aria-current="page"]:hover {
+  background: var(--j-primary);
+  color: var(--j-on-primary);
+  font-weight: var(--j-font-weight-black);
+}
+
+j-promotion > [slot] {
+  gap: 0.375rem;
+  padding: 0 var(--j-space-sm);
+  font-size: var(--j-font-size-sm);
+}
+
+j-promotion > [slot="previous"] {
+  order: -1;
+}
+
+j-promotion > [slot="previous"]::before {
+  content: "▲";
+  color: var(--j-grass);
+  font-size: 0.6875rem;
+}
+
+j-promotion > [slot="next"] {
+  order: 1;
+}
+
+j-promotion > [slot="next"]::after {
+  content: "▼";
+  color: var(--j-card-red);
+  font-size: 0.6875rem;
+}
+
+/* 「…」など、送り先でないもの。 */
+j-promotion > :not(a, button, [aria-current]) {
+  min-width: 0;
+  padding: 0 var(--j-space-2xs);
+  color: var(--j-text-disabled);
+}
+
+j-promotion > [aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* --- 動きを減らす ------------------------------------------------------------
+ * 動きを止めても、止まった形は「出し終わった」見た目になるようにしています
+ * (カードは掲げたまま、旗は上げたまま、VAR は判定を終えて中身が出たまま)。 */
+@media (prefers-reduced-motion: reduce) {
+  j-shoot,
+  j-shoot::after,
+  j-shoot:hover::after,
+  j-card::before,
+  j-var[open],
+  j-var[open][label]::after,
+  j-var[open] > *,
+  j-added-time::before,
+  j-added-time::after,
+  j-offside::before,
+  j-promotion > * {
+    animation: none;
+    transition: none;
+  }
+
+  j-added-time::after {
+    background-size: 90% 100%, auto;
+  }
+}
