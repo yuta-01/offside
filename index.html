@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offside — ギャグのJリーグ UI ライブラリ</title>
+    <meta name="description" content="CSS を1行読み込むだけで、Jリーグ60クラブの色と、サッカーの物を1つずつ置いた部品が使えるギャグの UI ライブラリです。" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E" />
+    <!-- ライブラリは、この2つだけです。 -->
+    <link rel="stylesheet" href="./offside.css" />
+    <script src="./offside.js" defer></script>
+    <!-- このページの並べ方と切り替えだけ。部品の見た目と動きは offside.css と offside.js で決まります。 -->
+    <link rel="stylesheet" href="./demo/demo.css" />
+    <script src="./demo/demo.js" type="module"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <p class="hero__kicker">ギャグのJリーグ UI ライブラリ</p>
+        <h1 class="hero__title">offside</h1>
+        <p class="hero__lead">
+          CSS を1行読み込むだけで、クラブの色と、サッカーの物を1つずつ置いた部品が使えます。
+          <code>offside.js</code> を足すと、押す・開く・送るの反応が付きます。
+        </p>
+        <nav class="hero__nav" aria-label="このページの中">
+          <a href="#install">使い方</a>
+          <a href="#parts">部品</a>
+          <a href="#easing">イージング</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- テーマの切り替え。選ぶと <html data-club="…"> が変わります。 -->
+    <form class="themes" id="themes" aria-label="テーマ">
+      <div class="wrap themes__inner">
+        <div class="themes__divisions" role="group" aria-label="区分">
+          <button type="button" data-division="" aria-pressed="true">リーグカラー</button>
+          <button type="button" data-division="J1" aria-pressed="false">J1</button>
+          <button type="button" data-division="J2" aria-pressed="false">J2</button>
+          <button type="button" data-division="J3" aria-pressed="false">J3</button>
+        </div>
+        <label class="themes__club">
+          <span class="visually-hidden">クラブ</span>
+          <span class="themes__swatch" aria-hidden="true"></span>
+          <select id="club" disabled>
+            <option value="">区分を選ぶとクラブが出ます</option>
+          </select>
+        </label>
+      </div>
+    </form>
+
+    <main class="wrap">
+      <section id="install" aria-labelledby="install-title">
+        <h2 id="install-title">使い方</h2>
+        <p>この2行を <code>&lt;head&gt;</code> に入れます。CSS だけでも部品は出ます。</p>
+        <div class="code">
+          <pre id="install-code"><code></code></pre>
+          <j-shoot class="code__copy" id="copy" appearance="outlined" size="small" without-ball>コピー</j-shoot>
+        </div>
+        <p class="note" id="copy-status" aria-live="polite"></p>
+        <p class="note" id="install-note"></p>
+        <p>クラブの色にするときは、囲む要素に <code>data-club</code> を付けます。</p>
+        <div class="code">
+          <pre><code>&lt;body data-club="<span id="club-slug">kashima</span>"&gt;</code></pre>
+        </div>
+      </section>
+
+      <section aria-labelledby="parts-title">
+        <div class="section-head">
+          <h2 id="parts-title">部品</h2>
+          <j-shoot id="replay" appearance="plain" size="small" without-ball>動きをもう一度</j-shoot>
+        </div>
+        <p>j- で始まる6つの部品です。押したり開いたりしてみてください。</p>
+
+        <div class="parts" id="parts">
+          <article class="part part--wide">
+            <h3><code>&lt;j-shoot&gt;</code> ボタン</h3>
+            <p class="note">押すと、ボールの印が飛びます。</p>
+            <div class="row">
+              <j-shoot>送信する</j-shoot>
+              <j-shoot appearance="outlined">下書きに戻す</j-shoot>
+              <j-shoot appearance="plain">取り消す</j-shoot>
+              <j-shoot disabled>使えません</j-shoot>
+            </div>
+          </article>
+
+          <article class="part">
+            <h3><code>&lt;j-card&gt;</code> 警告</h3>
+            <p class="note">印は審判のカード。出るときに、少し傾いて掲げられます。</p>
+            <div class="stack">
+              <j-card type="yellow" role="alert">
+                <strong slot="label">入力を確かめてください</strong>
+                パスワードは8文字以上にしてください。
+              </j-card>
+              <j-card type="red" role="alert">
+                <strong slot="label">ログインが切れました</strong>
+                もう一度ログインしてから送ってください。
+              </j-card>
+            </div>
+          </article>
+
+          <article class="part">
+            <h3><code>&lt;j-var&gt;</code> モーダル</h3>
+            <p class="note">開くとまず判定中の帯が流れ、そのあと中身が出ます。Esc か外側を押すと閉じます。</p>
+            <div class="row">
+              <j-shoot data-var="open var-goal">保存する</j-shoot>
+            </div>
+            <j-var id="var-goal" label="変更を保存しますか">
+              <p>保存すると、前の内容には戻せません。</p>
+              <div slot="footer">
+                <j-shoot appearance="outlined" size="small" data-var="close">やめる</j-shoot>
+                <j-shoot size="small" without-ball data-var="close">保存する</j-shoot>
+              </div>
+            </j-var>
+          </article>
+
+          <article class="part">
+            <h3><code>&lt;j-added-time&gt;</code> ローディング</h3>
+            <p class="note">第4審判の電光ボードを、小さな札にしました。終わりそうで終わりません。</p>
+            <div class="stack">
+              <j-added-time role="status">読み込んでいます</j-added-time>
+              <p><j-added-time size="small" role="status">続きを読み込んでいます</j-added-time></p>
+            </div>
+          </article>
+
+          <article class="part">
+            <h3><code>&lt;j-offside&gt;</code> エラー・404</h3>
+            <p class="note">絵はピッチの白線だけ。オフサイドラインの先で旗が上がります。</p>
+            <j-offside code="404">
+              <span slot="label">ページが見つかりません</span>
+              <p>アドレスが変わったか、ページが消えた可能性があります。</p>
+              <div slot="footer"><j-shoot appearance="outlined" size="small">トップに戻る</j-shoot></div>
+            </j-offside>
+          </article>
+
+          <article class="part part--wide">
+            <h3><code>&lt;j-promotion&gt;</code> ページ送り</h3>
+            <p class="note">前と次の矢印だけ、順位表の上がり下がりの色です。</p>
+            <j-promotion aria-label="ページ">
+              <button type="button" slot="previous">前へ</button>
+              <button type="button" aria-current="page">1</button>
+              <button type="button">2</button>
+              <button type="button">3</button>
+              <button type="button" slot="next">次へ</button>
+            </j-promotion>
+          </article>
+        </div>
+      </section>
+
+      <section id="easing" aria-labelledby="easing-title">
+        <div class="section-head">
+          <h2 id="easing-title">イージング</h2>
+          <j-shoot id="kick" size="small">キックオフ</j-shoot>
+        </div>
+        <p>
+          動きの速さの変化を、サッカー用語の CSS 変数で用意しています。
+          「キックオフ」で、全部のボールが同じ 1.2 秒で動きます。もう一度押すと戻ります。
+        </p>
+        <ul class="lanes" id="lanes"></ul>
+        <p>自分の要素にも、こう使えます。</p>
+        <div class="code">
+          <pre><code>transition: transform 300ms var(--j-ease-counter);</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>
+          offside はギャグのライブラリです。Jリーグや各クラブの公式のものではありません。
+          クラブの色は J.League Brand Guide の Club Color Gradients(2026/27 Season)の値です。
+        </p>
+        <p>
+          <a href="https://github.com/yuta-01/offside">GitHub</a>
+          ・ MIT License
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

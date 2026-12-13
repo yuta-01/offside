@@ -1,0 +1,324 @@
+/* index.html(デモのページ)の並べ方だけです。ライブラリではありません。
+ * 色・角丸・余白は offside.css の変数を使います。テーマを変えると、ここも変わります。 */
+
+body {
+  overflow-x: clip; /* 行き過ぎるボール(ダイブ・ヘディング)で、画面が横に揺れないように */
+}
+
+.wrap {
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding-inline: var(--j-space-md);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+code {
+  font-family: var(--j-font-mono);
+  font-size: 0.9em;
+}
+
+.note {
+  color: var(--j-text-muted);
+  font-size: var(--j-font-size-sm);
+}
+
+.note:empty {
+  display: none;
+}
+
+section {
+  margin-block: var(--j-space-2xl);
+  scroll-margin-top: 5rem; /* 上に貼り付くテーマの帯の下に出す */
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j-space-sm) var(--j-space-md);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--j-space-sm);
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+/* --- 上の見出し ------------------------------------------------------------ */
+
+.hero {
+  padding-block: var(--j-space-2xl) var(--j-space-xl);
+  background: var(--j-primary);
+  color: var(--j-on-primary);
+}
+
+.hero__kicker {
+  margin: 0;
+  font-weight: var(--j-font-weight-bold);
+}
+
+.hero__title {
+  margin: 0;
+  font-size: clamp(3rem, 14vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.hero__lead {
+  max-width: 36rem;
+}
+
+.hero__lead code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--j-radius-sm);
+  background: rgb(127 127 127 / 0.25);
+}
+
+.hero__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j-space-xs) var(--j-space-lg);
+  font-weight: var(--j-font-weight-bold);
+}
+
+.hero__nav a {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+
+/* --- テーマの帯 ------------------------------------------------------------ */
+
+.themes {
+  position: sticky;
+  top: 0;
+  z-index: 50; /* j-var(100)より下 */
+  padding-block: var(--j-space-sm);
+  border-bottom: var(--j-border-width) solid var(--j-border);
+  background: var(--j-bg);
+}
+
+.themes__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j-space-xs) var(--j-space-md);
+  align-items: center;
+}
+
+.themes__divisions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j-space-2xs);
+}
+
+.themes__divisions button {
+  padding: 0 var(--j-space-md);
+  border: var(--j-border-width) solid var(--j-border-strong);
+  border-radius: var(--j-radius-pill);
+  background: var(--j-bg);
+  color: var(--j-text);
+  font-size: var(--j-font-size-sm);
+}
+
+.themes__divisions button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--j-primary);
+  color: var(--j-on-primary);
+}
+
+.themes__club {
+  display: flex;
+  flex: 1 1 14rem;
+  gap: var(--j-space-xs);
+  align-items: center;
+  min-width: 0;
+}
+
+.themes__swatch {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: var(--j-border-width) solid var(--j-border);
+  border-radius: 50%;
+  background: var(--j-primary);
+}
+
+.themes__club select {
+  flex: 1;
+  min-width: 0;
+  max-width: 20rem;
+  min-height: 2.75rem;
+  padding: 0 var(--j-space-sm);
+  border: var(--j-border-width) solid var(--j-border-strong);
+  border-radius: var(--j-radius-md);
+  background: var(--j-bg);
+  color: var(--j-text);
+  font: inherit;
+  font-size: var(--j-font-size-sm);
+}
+
+.themes__club select:focus-visible {
+  outline: 2px solid var(--j-focus);
+  outline-offset: 2px;
+}
+
+.themes__club select:disabled {
+  color: var(--j-text-muted);
+}
+
+/* --- コード ---------------------------------------------------------------- */
+
+.code {
+  position: relative;
+}
+
+.code pre {
+  margin: 0;
+  padding: var(--j-space-md);
+  overflow-x: auto; /* 長い行は、この枠の中だけで横に流す */
+  border: var(--j-border-width) solid var(--j-border);
+  border-radius: var(--j-radius-lg);
+  background: var(--j-surface);
+  line-height: 1.6;
+}
+
+.code pre code {
+  font-size: var(--j-font-size-sm);
+}
+
+#install-code {
+  padding-bottom: 3.25rem; /* コピーのボタンの分 */
+  white-space: pre-wrap; /* 狭い画面でも URL の全部が見えるように折り返す */
+  overflow-wrap: anywhere;
+}
+
+.code__copy {
+  position: absolute;
+  right: var(--j-space-sm);
+  bottom: var(--j-space-sm);
+}
+
+/* --- 部品 ------------------------------------------------------------------ */
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--j-space-md);
+}
+
+.part {
+  min-width: 0;
+  padding: var(--j-space-lg);
+  border: var(--j-border-width) solid var(--j-border);
+  border-radius: var(--j-radius-xl);
+  background: var(--j-bg);
+}
+
+.part--wide {
+  grid-column: 1 / -1;
+}
+
+.part h3 {
+  margin-bottom: var(--j-space-2xs);
+  font-size: var(--j-font-size-md);
+}
+
+.part h3 code {
+  font-size: 1em;
+}
+
+.part > .note {
+  margin-top: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j-space-sm);
+  align-items: center;
+}
+
+.stack {
+  display: grid;
+  gap: var(--j-space-sm);
+}
+
+/* --- イージング ------------------------------------------------------------ */
+
+.lanes {
+  display: grid;
+  gap: var(--j-space-md);
+  margin: var(--j-space-lg) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane {
+  display: grid;
+  gap: var(--j-space-2xs);
+}
+
+.lane__label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--j-space-sm);
+  align-items: baseline;
+}
+
+.lane__label code {
+  font-weight: var(--j-font-weight-bold);
+}
+
+.lane__label span {
+  color: var(--j-text-muted);
+  font-size: var(--j-font-size-sm);
+}
+
+.lane__pitch {
+  position: relative;
+  height: 2.75rem;
+  border: var(--j-border-width) solid var(--j-border);
+  border-radius: var(--j-radius-pill);
+  background: var(--j-surface);
+}
+
+.lane__ball {
+  position: absolute;
+  top: 50%;
+  left: 0.375rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: -0.875rem;
+  border-radius: 50%;
+  background: var(--j-primary);
+  box-shadow: 0 0 0 2px var(--j-bg);
+  transition: transform 1.2s var(--ease);
+}
+
+/* 右端まで: 幅いっぱいから、ボールの幅と左右の間をひく */
+.lanes.kicked .lane__ball {
+  transform: translateX(calc(var(--lane-width, 30rem) - 2.5rem));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lane__ball {
+    transition: none;
+  }
+}
+
+/* --- 下 -------------------------------------------------------------------- */
+
+.footer {
+  padding-block: var(--j-space-xl);
+  border-top: var(--j-border-width) solid var(--j-border);
+  color: var(--j-text-muted);
+  font-size: var(--j-font-size-sm);
+}

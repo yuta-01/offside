@@ -1,0 +1,720 @@
+<!doctype html>
+<!-- このファイルは scripts/build-themes.mjs が書きます。手で直さない。 -->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offside — クラブのテーマ</title>
+    <link rel="stylesheet" href="../offside.css" />
+    <!-- 下の style は見本の並べ方だけ。色は offside.css の [data-club] で決まります。 -->
+    <style>
+      main {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: var(--j-space-xl) var(--j-space-md);
+      }
+      section {
+        margin-block: var(--j-space-2xl);
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--j-space-sm);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+        gap: var(--j-space-md);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .card {
+        overflow: hidden;
+        border: var(--j-border-width) solid var(--j-border);
+        border-radius: var(--j-radius-lg);
+        background: var(--j-bg);
+      }
+      .band {
+        display: flex;
+        gap: var(--j-space-xs);
+        align-items: flex-end;
+        height: 5rem;
+        padding: var(--j-space-sm);
+        background: var(--j-primary);
+      }
+      .chip {
+        width: 1.75rem;
+        height: 1.75rem;
+        border: 2px solid var(--j-white);
+        border-radius: 50%;
+        background: var(--j-primary);
+      }
+      .chip--second {
+        background: var(--j-secondary);
+      }
+      [data-club] .chip--second {
+        display: none;
+      }
+      .info {
+        padding: var(--j-space-sm) var(--j-space-md) var(--j-space-md);
+      }
+      .info h3 {
+        margin-bottom: var(--j-space-2xs);
+        font-size: var(--j-font-size-md);
+      }
+      .info p {
+        margin: 0;
+        color: var(--j-text-muted);
+        font-size: var(--j-font-size-sm);
+      }
+      .info code,
+      dl code {
+        font-family: var(--j-font-mono);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0 var(--j-space-sm);
+        margin: var(--j-space-xs) 0 var(--j-space-sm);
+        font-size: var(--j-font-size-sm);
+      }
+      dt {
+        color: var(--j-text-muted);
+      }
+      dd {
+        margin: 0;
+      }
+      [data-club="mito"] .chip--second,
+      [data-club="shimizu"] .chip--second,
+      [data-club="nagoya"] .chip--second,
+      [data-club="gosaka"] .chip--second,
+      [data-club="cosaka"] .chip--second,
+      [data-club="kobe"] .chip--second,
+      [data-club="hiroshima"] .chip--second,
+      [data-club="nagasaki"] .chip--second,
+      [data-club="sendai"] .chip--second,
+      [data-club="yamagata"] .chip--second,
+      [data-club="iwaki"] .chip--second,
+      [data-club="yokohamafc"] .chip--second,
+      [data-club="shonan"] .chip--second,
+      [data-club="kofu"] .chip--second,
+      [data-club="niigata"] .chip--second,
+      [data-club="toyama"] .chip--second,
+      [data-club="iwata"] .chip--second,
+      [data-club="fujieda"] .chip--second,
+      [data-club="tokushima"] .chip--second,
+      [data-club="tosu"] .chip--second,
+      [data-club="oita"] .chip--second,
+      [data-club="miyazaki"] .chip--second,
+      [data-club="fukushima"] .chip--second,
+      [data-club="tochigi"] .chip--second,
+      [data-club="sagamihara"] .chip--second,
+      [data-club="nagano"] .chip--second,
+      [data-club="kanazawa"] .chip--second,
+      [data-club="gifu"] .chip--second,
+      [data-club="shiga"] .chip--second,
+      [data-club="fosaka"] .chip--second,
+      [data-club="tottori"] .chip--second,
+      [data-club="sanuki"] .chip--second,
+      [data-club="kochi"] .chip--second,
+      [data-club="kitakyushu"] .chip--second,
+      [data-club="kumamoto"] .chip--second,
+      [data-club="ryukyu"] .chip--second {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>offside のクラブのテーマ</h1>
+      <p>
+        要素に <code>data-club="&lt;スラッグ&gt;"</code> を付けると、その中の
+        <code>--j-primary</code> と、<code>--j-secondary</code> か <code>--j-shade</code> が、
+        クラブの色に切り替わります。スラッグは jleague.jp のクラブの URL と同じです。
+      </p>
+      <p>
+        色は <a href="https://brand.jleague.jp/en/visual-identity/color/club-colors-gradient/">J.League Brand Guide の Club Color Gradients</a>
+        (2026/27 Season)の値です。
+      </p>
+      <nav>
+        <a href="#j1">J1リーグ</a>
+        <a href="#j2">J2リーグ</a>
+        <a href="#j3">J3リーグ</a>
+      </nav>
+
+      <section id="default">
+        <h2>指定がないとき(リーグカラー)</h2>
+        <ul class="grid">
+          <li class="card">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>Jリーグ</h3>
+              <p><code>data-club</code> なし</p>
+              <dl><dt>Primary</dt><dd><code>#000000</code></dd><dt>Secondary</dt><dd><code>#FFFFFF</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section id="j1">
+        <h2>J1リーグ(20クラブ)</h2>
+        <ul class="grid">
+          <li class="card" data-club="kashima">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>鹿島アントラーズ</h3>
+              <p><code>data-club="kashima"</code></p>
+              <dl><dt>Primary</dt><dd><code>#B8193F</code></dd><dt>Shade</dt><dd><code>#830017</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="mito">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>水戸ホーリーホック</h3>
+              <p><code>data-club="mito"</code></p>
+              <dl><dt>Primary</dt><dd><code>#1D2088</code></dd><dt>Secondary</dt><dd><code>#005CA2</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="urawa">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>浦和レッズ</h3>
+              <p><code>data-club="urawa"</code></p>
+              <dl><dt>Primary</dt><dd><code>#ED1A3B</code></dd><dt>Shade</dt><dd><code>#B60006</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="chiba">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ジェフユナイテッド千葉</h3>
+              <p><code>data-club="chiba"</code></p>
+              <dl><dt>Primary</dt><dd><code>#FFDD00</code></dd><dt>Shade</dt><dd><code>#CEAC00</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kashiwa">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>柏レイソル</h3>
+              <p><code>data-club="kashiwa"</code></p>
+              <dl><dt>Primary</dt><dd><code>#FFF200</code></dd><dt>Shade</dt><dd><code>#CEC000</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="ftokyo">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>FC東京</h3>
+              <p><code>data-club="ftokyo"</code></p>
+              <dl><dt>Primary</dt><dd><code>#000A6E</code></dd><dt>Shade</dt><dd><code>#0A0040</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="tokyov">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>東京ヴェルディ</h3>
+              <p><code>data-club="tokyov"</code></p>
+              <dl><dt>Primary</dt><dd><code>#046A38</code></dd><dt>Shade</dt><dd><code>#003F10</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="machida">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>FC町田ゼルビア</h3>
+              <p><code>data-club="machida"</code></p>
+              <dl><dt>Primary</dt><dd><code>#0061AF</code></dd><dt>Shade</dt><dd><code>#00347F</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kawasakif">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>川崎フロンターレ</h3>
+              <p><code>data-club="kawasakif"</code></p>
+              <dl><dt>Primary</dt><dd><code>#25B9FE</code></dd><dt>Shade</dt><dd><code>#0089CB</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="yokohamafm">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>横浜F・マリノス</h3>
+              <p><code>data-club="yokohamafm"</code></p>
+              <dl><dt>Primary</dt><dd><code>#034EA2</code></dd><dt>Shade</dt><dd><code>#002072</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="shimizu">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>清水エスパルス</h3>
+              <p><code>data-club="shimizu"</code></p>
+              <dl><dt>Primary</dt><dd><code>#FF8709</code></dd><dt>Secondary</dt><dd><code>#004067</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="nagoya">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>名古屋グランパス</h3>
+              <p><code>data-club="nagoya"</code></p>
+              <dl><dt>Primary</dt><dd><code>#D80C18</code></dd><dt>Secondary</dt><dd><code>#F8B500</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kyoto">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>京都サンガF.C.</h3>
+              <p><code>data-club="kyoto"</code></p>
+              <dl><dt>Primary</dt><dd><code>#72246C</code></dd><dt>Shade</dt><dd><code>#450041</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="gosaka">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ガンバ大阪</h3>
+              <p><code>data-club="gosaka"</code></p>
+              <dl><dt>Primary</dt><dd><code>#003287</code></dd><dt>Secondary</dt><dd><code>#000000</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="cosaka">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>セレッソ大阪</h3>
+              <p><code>data-club="cosaka"</code></p>
+              <dl><dt>Primary</dt><dd><code>#D0005C</code></dd><dt>Secondary</dt><dd><code>#1E2380</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kobe">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ヴィッセル神戸</h3>
+              <p><code>data-club="kobe"</code></p>
+              <dl><dt>Primary</dt><dd><code>#A9002E</code></dd><dt>Secondary</dt><dd><code>#000000</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="okayama">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ファジアーノ岡山</h3>
+              <p><code>data-club="okayama"</code></p>
+              <dl><dt>Primary</dt><dd><code>#B10342</code></dd><dt>Shade</dt><dd><code>#7C001B</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="hiroshima">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>サンフレッチェ広島</h3>
+              <p><code>data-club="hiroshima"</code></p>
+              <dl><dt>Primary</dt><dd><code>#583F99</code></dd><dt>Secondary</dt><dd><code>#FFFFFF</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="fukuoka">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>アビスパ福岡</h3>
+              <p><code>data-club="fukuoka"</code></p>
+              <dl><dt>Primary</dt><dd><code>#002159</code></dd><dt>Shade</dt><dd><code>#00002E</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="nagasaki">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>V・ファーレン長崎</h3>
+              <p><code>data-club="nagasaki"</code></p>
+              <dl><dt>Primary</dt><dd><code>#17479E</code></dd><dt>Secondary</dt><dd><code>#EA6000</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section id="j2">
+        <h2>J2リーグ(20クラブ)</h2>
+        <ul class="grid">
+          <li class="card" data-club="sapporo">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>北海道コンサドーレ札幌</h3>
+              <p><code>data-club="sapporo"</code></p>
+              <dl><dt>Primary</dt><dd><code>#D71920</code></dd><dt>Shade</dt><dd><code>#A10000</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="hachinohe">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ヴァンラーレ八戸</h3>
+              <p><code>data-club="hachinohe"</code></p>
+              <dl><dt>Primary</dt><dd><code>#0DB14B</code></dd><dt>Shade</dt><dd><code>#008218</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="sendai">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ベガルタ仙台</h3>
+              <p><code>data-club="sendai"</code></p>
+              <dl><dt>Primary</dt><dd><code>#FFC20E</code></dd><dt>Secondary</dt><dd><code>#364394</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="akita">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ブラウブリッツ秋田</h3>
+              <p><code>data-club="akita"</code></p>
+              <dl><dt>Primary</dt><dd><code>#0066B3</code></dd><dt>Shade</dt><dd><code>#003983</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="yamagata">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>モンテディオ山形</h3>
+              <p><code>data-club="yamagata"</code></p>
+              <dl><dt>Primary</dt><dd><code>#1A1A7C</code></dd><dt>Secondary</dt><dd><code>#756BC2</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="iwaki">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>いわきFC</h3>
+              <p><code>data-club="iwaki"</code></p>
+              <dl><dt>Primary</dt><dd><code>#C11830</code></dd><dt>Secondary</dt><dd><code>#1C2652</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="tochigic">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>栃木シティ</h3>
+              <p><code>data-club="tochigic"</code></p>
+              <dl><dt>Primary</dt><dd><code>#001231</code></dd><dt>Shade</dt><dd><code>#01000B</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="omiya">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>RB大宮アルディージャ</h3>
+              <p><code>data-club="omiya"</code></p>
+              <dl><dt>Primary</dt><dd><code>#001D46</code></dd><dt>Shade</dt><dd><code>#00001D</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="yokohamafc">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>横浜FC</h3>
+              <p><code>data-club="yokohamafc"</code></p>
+              <dl><dt>Primary</dt><dd><code>#00AEEF</code></dd><dt>Secondary</dt><dd><code>#023F88</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="shonan">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>湘南ベルマーレ</h3>
+              <p><code>data-club="shonan"</code></p>
+              <dl><dt>Primary</dt><dd><code>#82C039</code></dd><dt>Secondary</dt><dd><code>#005CA7</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kofu">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ヴァンフォーレ甲府</h3>
+              <p><code>data-club="kofu"</code></p>
+              <dl><dt>Primary</dt><dd><code>#0066B3</code></dd><dt>Secondary</dt><dd><code>#A6093D</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="niigata">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>アルビレックス新潟</h3>
+              <p><code>data-club="niigata"</code></p>
+              <dl><dt>Primary</dt><dd><code>#FF4800</code></dd><dt>Secondary</dt><dd><code>#001EC8</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="toyama">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>カターレ富山</h3>
+              <p><code>data-club="toyama"</code></p>
+              <dl><dt>Primary</dt><dd><code>#17479E</code></dd><dt>Secondary</dt><dd><code>#A50034</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="iwata">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ジュビロ磐田</h3>
+              <p><code>data-club="iwata"</code></p>
+              <dl><dt>Primary</dt><dd><code>#659AD2</code></dd><dt>Secondary</dt><dd><code>#FFFFFF</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="fujieda">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>藤枝MYFC</h3>
+              <p><code>data-club="fujieda"</code></p>
+              <dl><dt>Primary</dt><dd><code>#8A4083</code></dd><dt>Secondary</dt><dd><code>#B0B3D6</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="tokushima">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>徳島ヴォルティス</h3>
+              <p><code>data-club="tokushima"</code></p>
+              <dl><dt>Primary</dt><dd><code>#13294B</code></dd><dt>Secondary</dt><dd><code>#007749</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="imabari">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>FC今治</h3>
+              <p><code>data-club="imabari"</code></p>
+              <dl><dt>Primary</dt><dd><code>#003273</code></dd><dt>Shade</dt><dd><code>#000446</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="tosu">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>サガン鳥栖</h3>
+              <p><code>data-club="tosu"</code></p>
+              <dl><dt>Primary</dt><dd><code>#00ACD4</code></dd><dt>Secondary</dt><dd><code>#EF5DA2</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="oita">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>大分トリニータ</h3>
+              <p><code>data-club="oita"</code></p>
+              <dl><dt>Primary</dt><dd><code>#140A8C</code></dd><dt>Secondary</dt><dd><code>#FFD700</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="miyazaki">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>テゲバジャーロ宮崎</h3>
+              <p><code>data-club="miyazaki"</code></p>
+              <dl><dt>Primary</dt><dd><code>#E31C79</code></dd><dt>Secondary</dt><dd><code>#FFFFFF</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section id="j3">
+        <h2>J3リーグ(20クラブ)</h2>
+        <ul class="grid">
+          <li class="card" data-club="fukushima">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>福島ユナイテッドFC</h3>
+              <p><code>data-club="fukushima"</code></p>
+              <dl><dt>Primary</dt><dd><code>#E60012</code></dd><dt>Secondary</dt><dd><code>#000000</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="tochigi">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>栃木SC</h3>
+              <p><code>data-club="tochigi"</code></p>
+              <dl><dt>Primary</dt><dd><code>#FFF200</code></dd><dt>Secondary</dt><dd><code>#0066B3</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="gunma">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ザスパ群馬</h3>
+              <p><code>data-club="gunma"</code></p>
+              <dl><dt>Primary</dt><dd><code>#002C5B</code></dd><dt>Shade</dt><dd><code>#000431</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="sagamihara">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>SC相模原</h3>
+              <p><code>data-club="sagamihara"</code></p>
+              <dl><dt>Primary</dt><dd><code>#005151</code></dd><dt>Secondary</dt><dd><code>#000000</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="matsumoto">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>松本山雅FC</h3>
+              <p><code>data-club="matsumoto"</code></p>
+              <dl><dt>Primary</dt><dd><code>#00823E</code></dd><dt>Shade</dt><dd><code>#005612</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="nagano">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>AC長野パルセイロ</h3>
+              <p><code>data-club="nagano"</code></p>
+              <dl><dt>Primary</dt><dd><code>#F26522</code></dd><dt>Secondary</dt><dd><code>#343465</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kanazawa">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ツエーゲン金沢</h3>
+              <p><code>data-club="kanazawa"</code></p>
+              <dl><dt>Primary</dt><dd><code>#CF001C</code></dd><dt>Secondary</dt><dd><code>#0E0000</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="gifu">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>FC岐阜</h3>
+              <p><code>data-club="gifu"</code></p>
+              <dl><dt>Primary</dt><dd><code>#006A44</code></dd><dt>Secondary</dt><dd><code>#FBDB65</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="shiga">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>レイラック滋賀FC</h3>
+              <p><code>data-club="shiga"</code></p>
+              <dl><dt>Primary</dt><dd><code>#5DB8E9</code></dd><dt>Secondary</dt><dd><code>#915DA3</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="fosaka">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>FC大阪</h3>
+              <p><code>data-club="fosaka"</code></p>
+              <dl><dt>Primary</dt><dd><code>#71C9F1</code></dd><dt>Secondary</dt><dd><code>#231F20</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="nara">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>奈良クラブ</h3>
+              <p><code>data-club="nara"</code></p>
+              <dl><dt>Primary</dt><dd><code>#011D64</code></dd><dt>Shade</dt><dd><code>#030038</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="tottori">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ガイナーレ鳥取</h3>
+              <p><code>data-club="tottori"</code></p>
+              <dl><dt>Primary</dt><dd><code>#70BF4F</code></dd><dt>Secondary</dt><dd><code>#1D3A5B</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="yamaguchi">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>レノファ山口FC</h3>
+              <p><code>data-club="yamaguchi"</code></p>
+              <dl><dt>Primary</dt><dd><code>#F26322</code></dd><dt>Shade</dt><dd><code>#BD2F00</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="sanuki">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>カマタマーレ讃岐</h3>
+              <p><code>data-club="sanuki"</code></p>
+              <dl><dt>Primary</dt><dd><code>#5DA9DD</code></dd><dt>Secondary</dt><dd><code>#00AABE</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="ehime">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>愛媛FC</h3>
+              <p><code>data-club="ehime"</code></p>
+              <dl><dt>Primary</dt><dd><code>#F7941D</code></dd><dt>Shade</dt><dd><code>#C46500</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kochi">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>高知ユナイテッドSC</h3>
+              <p><code>data-club="kochi"</code></p>
+              <dl><dt>Primary</dt><dd><code>#B8292F</code></dd><dt>Secondary</dt><dd><code>#005533</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kitakyushu">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ギラヴァンツ北九州</h3>
+              <p><code>data-club="kitakyushu"</code></p>
+              <dl><dt>Primary</dt><dd><code>#FFF200</code></dd><dt>Secondary</dt><dd><code>#24135F</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kumamoto">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>ロアッソ熊本</h3>
+              <p><code>data-club="kumamoto"</code></p>
+              <dl><dt>Primary</dt><dd><code>#AE271F</code></dd><dt>Secondary</dt><dd><code>#BABCBE</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="kagoshima">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>鹿児島ユナイテッドFC</h3>
+              <p><code>data-club="kagoshima"</code></p>
+              <dl><dt>Primary</dt><dd><code>#1B315E</code></dd><dt>Shade</dt><dd><code>#000A34</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+          <li class="card" data-club="ryukyu">
+            <div class="band"><span class="chip"></span><span class="chip chip--second"></span></div>
+            <div class="info">
+              <h3>FC琉球</h3>
+              <p><code>data-club="ryukyu"</code></p>
+              <dl><dt>Primary</dt><dd><code>#C61D23</code></dd><dt>Secondary</dt><dd><code>#D1BE6B</code></dd></dl>
+              <button type="button">応援する</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

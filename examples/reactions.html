@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offside — 反応</title>
+    <link rel="stylesheet" href="../offside.css" />
+    <!-- offside.js を足すと、押す・開く・送るの反応が付きます。 -->
+    <script src="../offside.js" defer></script>
+    <!-- 下の style は見本の並べ方だけです。 -->
+    <style>
+      main {
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: var(--j-space-xl) var(--j-space-md);
+      }
+      section {
+        margin-block: var(--j-space-2xl);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--j-space-md);
+        align-items: center;
+      }
+      .log {
+        min-height: 1.5em;
+        color: var(--j-text-muted);
+        font-family: var(--j-font-mono);
+        font-size: var(--j-font-size-sm);
+      }
+      .note {
+        color: var(--j-text-muted);
+        font-size: var(--j-font-size-sm);
+      }
+      code {
+        font-family: var(--j-font-mono);
+        font-size: var(--j-font-size-sm);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>offside の反応</h1>
+      <p>
+        <code>offside.js</code> を1行足すと、部品が操作に反応します。
+        読み込まないときも、見た目は <a href="components.html">部品の見本</a> と同じです。
+      </p>
+
+      <section>
+        <h2>j-shoot 押すとボールが飛ぶ</h2>
+        <p class="note">Tab で選び、Enter か Space でも押せます。click はふつうのボタンと同じに使えます。</p>
+        <div class="row">
+          <j-shoot id="shoot">送信する</j-shoot>
+          <j-shoot appearance="outlined">下書きに戻す</j-shoot>
+          <j-shoot appearance="plain">取り消す</j-shoot>
+          <j-shoot disabled>使えません</j-shoot>
+        </div>
+        <p class="log" id="shoot-log" aria-live="polite"></p>
+      </section>
+
+      <section>
+        <h2>j-var 開くと、まず VAR が判定する</h2>
+        <p class="note">判定中の帯が流れ、そのあと中身が出ます。Esc か、外側を押すと閉じます。開いている間、Tab は中を回ります。</p>
+        <div class="row">
+          <j-shoot data-var="open var-goal">保存する</j-shoot>
+        </div>
+        <j-var id="var-goal" label="変更を保存しますか">
+          <p>保存すると、前の内容には戻せません。</p>
+          <div slot="footer">
+            <j-shoot appearance="outlined" size="small" data-var="close">やめる</j-shoot>
+            <j-shoot size="small" without-ball data-var="close">保存する</j-shoot>
+          </div>
+        </j-var>
+        <p class="log" id="var-log" aria-live="polite"></p>
+      </section>
+
+      <section>
+        <h2>j-promotion ページを送る</h2>
+        <p class="note">前は緑の▲、次は赤の▼です。変わると <code>j-page-change</code> が出ます。</p>
+        <j-promotion id="league" aria-label="ページ">
+          <button type="button" slot="previous">前へ</button>
+          <button type="button" aria-current="page">1</button>
+          <button type="button">2</button>
+          <button type="button">3</button>
+          <button type="button" slot="next">次へ</button>
+        </j-promotion>
+        <p class="log" id="league-log" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script>
+      // 見本のページのためだけの script です。イベントを受けて、下に書き出します。
+      const log = (id, text) => (document.getElementById(id).textContent = text);
+      let shots = 0;
+      document.getElementById("shoot").addEventListener("click", () => {
+        log("shoot-log", `click を受けました(${++shots} 本目)`);
+      });
+      const v = document.getElementById("var-goal");
+      for (const name of ["j-show", "j-after-show", "j-hide", "j-request-close"]) {
+        v.addEventListener(name, (e) =>
+          log("var-log", e.detail.source ? `${name}(${e.detail.source})` : name),
+        );
+      }
+      document.getElementById("league").addEventListener("j-page-change", (e) => {
+        log("league-log", `j-page-change: ${e.detail.previousPage} → ${e.detail.page}`);
+      });
+      // ?open と付けると、判定を開いた形で開きます(スクリーンショット用)。
+      if (new URLSearchParams(location.search).has("open")) {
+        addEventListener("DOMContentLoaded", () => v.show());
+      }
+    </script>
+  </body>
+</html>
