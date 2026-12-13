@@ -486,3 +486,88 @@ test("ボタンなど押せるものの高さは 44px 以上", () => {
   const p = ruleFor("j-promotion > *")[0];
   assert.ok(px(decl(p.body, "min-width")) >= 44, "j-promotion の番号の幅");
 });
+
+// --- ダーク(夜のスタジアム) -------------------------------------------------------
+
+const varMap = (body) =>
+  new Map([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].replace(/\s+/g, " ").trim()]));
+const osDark = all.find((r) => /^@media\s*\(prefers-color-scheme:\s*dark\)$/.test(r.selector));
+const osDarkRoot = osDark && rules(osDark.body).find((r) => r.selector === ':root:where(:not([data-mode="light"]))');
+const modeDark = ruleFor('[data-mode="dark"]')[0];
+const modeLight = ruleFor('[data-mode="light"]')[0];
+// 変数を解いて色にする(ダークの値は、ダークの組の中で先に探す)。
+const colorIn = (set, name) => {
+  const v = set.get(name) ?? vars.get(name);
+  const m = v.match(/^var\((--[\w-]+)\)$/);
+  return (m ? colorIn(set, m[1]) : v).toLowerCase();
+};
+
+test("OS の設定と data-mode でダーク・ライトを切り替えられる", () => {
+  assert.ok(osDarkRoot, "@media (prefers-color-scheme: dark) の中に :root の規則がありません");
+  assert.ok(modeDark, '[data-mode="dark"] の規則がありません');
+  assert.ok(modeLight, '[data-mode="light"] の規則がありません');
+  assert.match(osDarkRoot.body, /color-scheme:\s*dark;/);
+  assert.match(modeDark.body, /color-scheme:\s*dark;/);
+  assert.match(modeLight.body, /color-scheme:\s*light;/);
+});
+
+test("OS の設定のダークと data-mode=\"dark\" は同じ値", () => {
+  assert.deepEqual([...varMap(osDarkRoot.body)], [...varMap(modeDark.body)]);
+});
+
+test("ダーク・ライトの組は :root と同じ名前の変数だけを変え、ライトの組は :root と同じ値", () => {
+  const dark = varMap(modeDark.body);
+  const light = varMap(modeLight.body);
+  assert.deepEqual([...dark.keys()].sort(), [...light.keys()].sort(), "ダークとライトで変える変数が違います");
+  for (const name of dark.keys()) assert.ok(vars.has(name), `${name} が :root にありません`);
+  for (const name of light.keys()) {
+    assert.equal(colorIn(light, name), resolve(vars.get(name)).toLowerCase(), name);
+  }
+  for (const name of ["--j-bg", "--j-surface", "--j-panel", "--j-border", "--j-text", "--j-text-muted"]) {
+    assert.ok(dark.has(name), `ダークに ${name} がありません`);
+  }
+});
+
+test("ダークの色は見本(Dark.html)の値", () => {
+  const dark = varMap(modeDark.body);
+  const want = {
+    "--j-bg": "#000000",
+    "--j-surface": "#15181b",
+    "--j-panel": "#1d2125",
+    "--j-border": "#2a2f35",
+    "--j-text": "#f2f4f5",
+    "--j-text-muted": "#a3aab1",
+    "--j-primary": "#ffffff",
+    "--j-on-primary": "#000000",
+  };
+  for (const [name, hex] of Object.entries(want)) assert.equal(colorIn(dark, name), hex, name);
+  assert.equal(colorIn(dark, "--j-board-digit"), "#5cff8a");
+  assert.match(dark.get("--j-offside-pitch"), /fill='%231F5C33'/, "404 のピッチが芝の緑ではありません");
+  assert.notEqual(dark.get("--j-board-glow"), "transparent", "電光ボードの数字が光りません");
+  assert.notEqual(dark.get("--j-glow"), "0px", "カードが光りません");
+});
+
+test("地の上の文字は、ライトでもダークでもコントラスト比 4.5 以上", () => {
+  for (const [mode, set] of [["light", varMap(modeLight.body)], ["dark", varMap(modeDark.body)]]) {
+    for (const bg of ["--j-bg", "--j-surface", "--j-panel"]) {
+      for (const fg of ["--j-text", "--j-text-muted", "--j-text-subtle"]) {
+        const ratio = themes.contrast(colorIn(set, fg), colorIn(set, bg));
+        assert.ok(ratio >= 4.5, `${mode}: ${fg} / ${bg} = ${ratio.toFixed(2)}`);
+      }
+    }
+    const ratio = themes.contrast(colorIn(set, "--j-primary"), colorIn(set, "--j-on-primary"));
+    assert.ok(ratio >= 4.5, `${mode}: リーグカラーの Primary の上の文字 ${ratio.toFixed(2)}`);
+  }
+});
+
+test("ダークはクラブの色を変えず、クラブのテーマより前に書く", () => {
+  const at = (s) => css.indexOf(s);
+  assert.ok(at('[data-mode="dark"] {') < at("[data-club] {"));
+  assert.ok(at('[data-mode="light"] {') < at("[data-club] {"));
+  assert.ok(at("@media (prefers-color-scheme: dark)") < at("[data-club] {"));
+  // クラブの中の data-mode は、外のクラブの Primary を引き継ぐ。
+  const inherit = ruleFor("[data-club] [data-mode]:not([data-club])")[0];
+  assert.ok(inherit, "クラブの中の data-mode の規則がありません");
+  assert.equal(decl(inherit.body, "--j-primary"), "inherit");
+  assert.equal(decl(inherit.body, "--j-on-primary"), "inherit");
+});

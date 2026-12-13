@@ -9,6 +9,7 @@
  * 並び:
  *   0. 書体の読み込み
  *   1. 変数(:root)   色 → 角丸 → 書体 → 余白 → 影・線 → 動き → イージング
+ *   1b. ダーク       OS の設定(prefers-color-scheme)と data-mode で、色と光り方だけを変える
  *   2. クラブのテーマ [data-club="<スラッグ>"]  J1 → J2 → J3 の60クラブ
  *   3. 素の要素       box-sizing / body / 見出し / リンク / ボタン / 入力
  *   4. 部品           j-shoot / j-card / j-var / j-added-time / j-offside / j-promotion
@@ -63,10 +64,15 @@
   --j-on-secondary: var(--j-black);
   --j-shade: var(--j-gray-dark);
 
+  /* 地・面・枠・文字の色。ダーク(1b.)では、同じ名前の変数を暗い値にします。 */
+  color-scheme: light;
   --j-bg: var(--j-white);
   --j-surface: #f5f6f7;
+  /* 中の面。警告とモーダルの地です。 */
+  --j-panel: var(--j-white);
   --j-fill: #eef0f2;
   --j-text: #15181b;
+  --j-text-strong: var(--j-black);
   --j-text-muted: #4a5056;
   --j-text-subtle: #6a7076;
   --j-text-disabled: #9aa0a6;
@@ -74,14 +80,28 @@
   --j-border-strong: #d5d9dd;
   --j-focus: var(--j-text);
 
-  /* 審判の色。クラブのテーマでは変えません(イエローはどこでもイエロー)。 */
+  /* 審判の色。クラブのテーマでもダークでも変えません(イエローはどこでもイエロー)。 */
   --j-card-yellow: #ffd400;
   --j-card-red: #e60012;
   /* 芝の緑。順位表の「上がり」にも使います。 */
   --j-grass: #2e8b4a;
-  /* 電光ボード。盤と数字。 */
+  /* 順位表の「下がり」。ライトではレッドのカードと同じ赤です。 */
+  --j-down: var(--j-card-red);
+  /* 電光ボード。盤・盤の縁・数字・数字の光。 */
   --j-board: #15181b;
+  --j-board-edge: transparent;
   --j-board-digit: #5cff8a;
+  --j-board-glow: transparent;
+  /* カードの光の広がり。ライトでは光りません。 */
+  --j-glow: 0px;
+  /* VAR の札。ライトは電光ボードの色。ダークでは消して、クラブの色にします(j-var を見てください)。 */
+  --j-var-tag: var(--j-board);
+  --j-on-var-tag: var(--j-white);
+  /* 枠だけのボタンの地。ライトは消してあり、--j-bg を使います。ダークは透明です。 */
+  --j-outlined-bg: initial;
+  /* 404 のピッチの線画と、副審の旗の絵。 */
+  --j-offside-pitch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 120' fill='none' stroke='%23CDD2D6' stroke-width='1.5'%3E%3Crect x='.75' y='.75' width='238.5' height='118.5' rx='6'/%3E%3Cpath d='M120 0v120M239.25 30.75H206.75v58.5H239.25'/%3E%3Ccircle cx='120' cy='60' r='21.25'/%3E%3C/svg%3E");
+  --j-offside-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 34'%3E%3Crect x='1' y='1' width='2.4' height='32' rx='1.2' fill='%2315181B'/%3E%3Cpath d='M3.4 2h20v13h-20z' fill='%23FFD400'/%3E%3Cpath d='M3.4 2h20L3.4 15z' fill='%23E60012'/%3E%3C/svg%3E");
 
   /* --- 角丸 ------------------------------------------------------------- */
   --j-radius-sm: 0.375rem;
@@ -143,6 +163,128 @@
   --j-ease-dribble: steps(6, end);
   /* VAR: 同じ速さで淡々とリプレイする。 */
   --j-ease-var: linear;
+}
+
+/* ========================================================================
+ * 1b. ダーク(夜のスタジアム)
+ *
+ * 黒い地に、照明の当たったピッチと電光ボードの光。部品の形と動きはライトのままで、
+ * 色と光り方だけを変えます。変えるのは :root と同じ名前の変数だけです。
+ *
+ * どちらになるか(上ほど勝ちます):
+ *   1. いちばん近い祖先(自分を含む)の data-mode="dark" / data-mode="light"
+ *   2. OS の設定(prefers-color-scheme: dark なら、ページ全体がダーク)
+ *   3. どちらもなければライト
+ * data-mode は <html> にも、ページの一部の要素にも付けられます。
+ *
+ * リーグカラーの Primary は、ダークでは白・文字は黒です。クラブの色は変えません。
+ * 下の規則の詳細度は、どれも :root や [data-club] と同じ(属性1つ分)です。
+ * :root より後、クラブのテーマより前に書くので、同じ要素なら data-club が勝ちます。
+ * 同じ値を2か所(OS の設定と data-mode="dark")に書いています。npm test が同じか確かめます。
+ * ===================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-mode="light"])) {
+    color-scheme: dark;
+    --j-primary: var(--j-white);
+    --j-on-primary: var(--j-black);
+    --j-bg: #000000;
+    --j-surface: #15181b;
+    --j-panel: #1d2125;
+    --j-fill: #2a2f35;
+    --j-text: #f2f4f5;
+    --j-text-strong: var(--j-white);
+    --j-text-muted: #a3aab1;
+    --j-text-subtle: #8b9299;
+    --j-text-disabled: #6a7076;
+    --j-border: #2a2f35;
+    --j-border-strong: #3a4047;
+    --j-focus: #f2f4f5;
+    --j-down: #ff4d4d;
+    --j-board: #0a0c0d;
+    --j-board-edge: #24292e;
+    --j-board-glow: rgb(92 255 138 / 0.7);
+    --j-glow: 12px;
+    --j-var-tag: initial;
+    --j-on-var-tag: initial;
+    --j-outlined-bg: transparent;
+    --j-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.5);
+    --j-shadow-md: 0 0 0 1px #2a2f35;
+    --j-offside-pitch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 120' fill='none' stroke='%23FFFFFF' stroke-opacity='.55' stroke-width='1.5'%3E%3Crect x='.75' y='.75' width='238.5' height='118.5' rx='6' fill='%231F5C33'/%3E%3Cpath d='M120 0v120M239.25 30.75H206.75v58.5H239.25'/%3E%3Ccircle cx='120' cy='60' r='21.25'/%3E%3C/svg%3E");
+    --j-offside-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 34'%3E%3Crect x='1' y='1' width='2.4' height='32' rx='1.2' fill='%23F2F4F5'/%3E%3Cpath d='M3.4 2h20v13h-20z' fill='%23FFD400'/%3E%3Cpath d='M3.4 2h20L3.4 15z' fill='%23E60012'/%3E%3C/svg%3E");
+  }
+}
+
+[data-mode="dark"] {
+  color-scheme: dark;
+  /* ページの一部に付けたときも、その中の地と文字がこのモードの色になるように。 */
+  background-color: var(--j-bg);
+  color: var(--j-text);
+  --j-primary: var(--j-white);
+  --j-on-primary: var(--j-black);
+  --j-bg: #000000;
+  --j-surface: #15181b;
+  --j-panel: #1d2125;
+  --j-fill: #2a2f35;
+  --j-text: #f2f4f5;
+  --j-text-strong: var(--j-white);
+  --j-text-muted: #a3aab1;
+  --j-text-subtle: #8b9299;
+  --j-text-disabled: #6a7076;
+  --j-border: #2a2f35;
+  --j-border-strong: #3a4047;
+  --j-focus: #f2f4f5;
+  --j-down: #ff4d4d;
+  --j-board: #0a0c0d;
+  --j-board-edge: #24292e;
+  --j-board-glow: rgb(92 255 138 / 0.7);
+  --j-glow: 12px;
+  --j-var-tag: initial;
+  --j-on-var-tag: initial;
+  --j-outlined-bg: transparent;
+  --j-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.5);
+  --j-shadow-md: 0 0 0 1px #2a2f35;
+  --j-offside-pitch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 120' fill='none' stroke='%23FFFFFF' stroke-opacity='.55' stroke-width='1.5'%3E%3Crect x='.75' y='.75' width='238.5' height='118.5' rx='6' fill='%231F5C33'/%3E%3Cpath d='M120 0v120M239.25 30.75H206.75v58.5H239.25'/%3E%3Ccircle cx='120' cy='60' r='21.25'/%3E%3C/svg%3E");
+  --j-offside-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 34'%3E%3Crect x='1' y='1' width='2.4' height='32' rx='1.2' fill='%23F2F4F5'/%3E%3Cpath d='M3.4 2h20v13h-20z' fill='%23FFD400'/%3E%3Cpath d='M3.4 2h20L3.4 15z' fill='%23E60012'/%3E%3C/svg%3E");
+}
+
+/* OS がダークでも、data-mode="light" の中はライトに戻します(値は :root と同じ)。 */
+[data-mode="light"] {
+  color-scheme: light;
+  background-color: var(--j-bg);
+  color: var(--j-text);
+  --j-primary: var(--j-black);
+  --j-on-primary: var(--j-white);
+  --j-bg: var(--j-white);
+  --j-surface: #f5f6f7;
+  --j-panel: var(--j-white);
+  --j-fill: #eef0f2;
+  --j-text: #15181b;
+  --j-text-strong: var(--j-black);
+  --j-text-muted: #4a5056;
+  --j-text-subtle: #6a7076;
+  --j-text-disabled: #9aa0a6;
+  --j-border: #e3e6e9;
+  --j-border-strong: #d5d9dd;
+  --j-focus: #15181b;
+  --j-down: #e60012;
+  --j-board: #15181b;
+  --j-board-edge: transparent;
+  --j-board-glow: transparent;
+  --j-glow: 0px;
+  --j-var-tag: #15181b;
+  --j-on-var-tag: var(--j-white);
+  --j-outlined-bg: initial;
+  --j-shadow-sm: 0 2px 8px rgb(21 24 27 / 0.12);
+  --j-shadow-md: 0 12px 32px rgb(21 24 27 / 0.14);
+  --j-offside-pitch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 120' fill='none' stroke='%23CDD2D6' stroke-width='1.5'%3E%3Crect x='.75' y='.75' width='238.5' height='118.5' rx='6'/%3E%3Cpath d='M120 0v120M239.25 30.75H206.75v58.5H239.25'/%3E%3Ccircle cx='120' cy='60' r='21.25'/%3E%3C/svg%3E");
+  --j-offside-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 34'%3E%3Crect x='1' y='1' width='2.4' height='32' rx='1.2' fill='%2315181B'/%3E%3Cpath d='M3.4 2h20v13h-20z' fill='%23FFD400'/%3E%3Cpath d='M3.4 2h20L3.4 15z' fill='%23E60012'/%3E%3C/svg%3E");
+}
+
+/* クラブの中に data-mode を付けたときは、Primary を外のクラブの色のままにします。 */
+[data-club] [data-mode]:not([data-club]) {
+  --j-primary: inherit;
+  --j-on-primary: inherit;
 }
 
 /* ========================================================================
@@ -698,7 +840,7 @@ a {
 }
 
 a:hover {
-  color: var(--j-black);
+  color: var(--j-text-strong);
 }
 
 a:focus-visible {
@@ -879,7 +1021,7 @@ j-shoot:focus-visible {
 
 j-shoot[appearance="outlined"] {
   border-color: var(--j-border-strong);
-  background: var(--j-bg);
+  background: var(--j-outlined-bg, var(--j-bg));
   color: var(--j-text);
 }
 
@@ -943,7 +1085,7 @@ j-card {
   padding: 0.875rem 1rem 0.875rem 2.75rem;
   border: var(--j-border-width) solid var(--j-border);
   border-radius: var(--j-radius-md);
-  background: var(--j-bg);
+  background: var(--j-panel);
   color: var(--j-text-muted);
   font-family: var(--j-font);
   font-size: var(--j-font-size-ui);
@@ -964,6 +1106,7 @@ j-card::before {
   height: 1.25rem;
   border-radius: 3px;
   background: var(--j-card-yellow);
+  box-shadow: 0 0 var(--j-glow) var(--j-card-yellow);
   transform: rotate(var(--j-card-tilt));
   transform-origin: 50% 100%;
   animation: j-card-show 0.7s var(--j-ease-header) both;
@@ -971,6 +1114,7 @@ j-card::before {
 
 j-card[type="red"]::before {
   background: var(--j-card-red);
+  box-shadow: 0 0 var(--j-glow) var(--j-card-red);
 }
 
 j-card > * {
@@ -1022,7 +1166,7 @@ j-var[open] {
   padding: calc(2.875rem + 1.25rem) 1.125rem 1.125rem;
   overflow: auto;
   border-radius: var(--j-radius-lg);
-  background-color: var(--j-bg);
+  background-color: var(--j-panel);
   background-image:
     linear-gradient(var(--j-primary), var(--j-primary)),
     linear-gradient(var(--j-fill), var(--j-fill)),
@@ -1046,7 +1190,7 @@ j-var[open] {
   animation: j-var-check 2.4s var(--j-ease-var) both;
 }
 
-/* 「VAR」の札。 */
+/* 「VAR」の札。ライトは電光ボードの色、ダークはクラブの色(--j-var-tag を消すと、後ろの色になる)。 */
 j-var[open]::before {
   content: "VAR";
   position: absolute;
@@ -1054,8 +1198,8 @@ j-var[open]::before {
   left: 1.125rem;
   padding: 0.125rem 0.4375rem;
   border-radius: var(--j-radius-sm);
-  background: var(--j-board);
-  color: var(--j-white);
+  background: var(--j-var-tag, var(--j-primary));
+  color: var(--j-on-var-tag, var(--j-on-primary));
   font-size: 0.75rem;
   font-weight: var(--j-font-weight-black);
   line-height: 1.5;
@@ -1161,8 +1305,8 @@ j-added-time::before {
   height: 2.5rem;
   border-radius: 0.5rem;
   background-image:
-    linear-gradient(rgb(21 24 27 / 0.6) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(21 24 27 / 0.6) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--j-board) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--j-board) 60%, transparent) 1px, transparent 1px),
     linear-gradient(var(--j-board-digit), var(--j-board-digit)),
     linear-gradient(var(--j-board), var(--j-board));
   background-size: 3px 3px, 3px 3px, auto, auto;
@@ -1170,6 +1314,9 @@ j-added-time::before {
   background-clip: text, text, text, padding-box;
   color: var(--j-board-digit);
   -webkit-text-fill-color: transparent;
+  /* 盤の縁と、数字の光(ダークだけ。ライトでは透明です)。 */
+  box-shadow: inset 0 0 0 2px var(--j-board-edge);
+  text-shadow: 0 0 10px var(--j-board-glow);
   font-size: 1.625rem;
   font-weight: var(--j-font-weight-black);
   font-variant-numeric: tabular-nums;
@@ -1213,7 +1360,7 @@ j-added-time[size="small"]::before {
   height: 1.5rem;
   border-radius: var(--j-radius-sm);
   background-image:
-    linear-gradient(rgb(21 24 27 / 0.5) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--j-board) 50%, transparent) 1px, transparent 1px),
     linear-gradient(var(--j-board-digit), var(--j-board-digit)),
     linear-gradient(var(--j-board), var(--j-board));
   background-size: 2px 2px, auto, auto;
@@ -1244,7 +1391,7 @@ j-added-time[size="small"]::after {
     -webkit-text-fill-color: transparent;
   }
   85% {
-    -webkit-text-fill-color: rgb(21 24 27 / 0.45);
+    -webkit-text-fill-color: color-mix(in srgb, var(--j-board) 45%, transparent);
   }
 }
 
@@ -1283,7 +1430,7 @@ j-offside {
   padding: calc(0.75rem + 10rem + 0.875rem) var(--j-space-md) var(--j-space-xs);
   background-image:
     repeating-linear-gradient(var(--j-primary) 0 6px, transparent 6px 10px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 120' fill='none' stroke='%23CDD2D6' stroke-width='1.5'%3E%3Crect x='.75' y='.75' width='238.5' height='118.5' rx='6'/%3E%3Cpath d='M120 0v120M239.25 30.75H206.75v58.5H239.25'/%3E%3Ccircle cx='120' cy='60' r='21.25'/%3E%3C/svg%3E");
+    var(--j-offside-pitch);
   background-position:
     calc(50% + 53.8px) calc(0.75rem + 20px),
     50% calc(0.75rem + 30px);
@@ -1306,7 +1453,7 @@ j-offside::before {
   left: calc(50% + 50.8px);
   width: 26px;
   height: 34px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 34'%3E%3Crect x='1' y='1' width='2.4' height='32' rx='1.2' fill='%2315181B'/%3E%3Cpath d='M3.4 2h20v13h-20z' fill='%23FFD400'/%3E%3Cpath d='M3.4 2h20L3.4 15z' fill='%23E60012'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: var(--j-offside-flag) center / contain no-repeat;
   transform-origin: 2.2px 33px;
   animation:
     j-offside-raise 0.9s var(--j-ease-header) both,
@@ -1438,7 +1585,7 @@ j-promotion > [slot="next"] {
 
 j-promotion > [slot="next"]::after {
   content: "▼";
-  color: var(--j-card-red);
+  color: var(--j-down);
   font-size: 0.6875rem;
 }
 
